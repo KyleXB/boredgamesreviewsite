@@ -73,35 +73,40 @@ export default function Header() {
       {/* Right Auth Links / User Menu */}
       <div className="header-auth">
         {isAuthenticated && user ? (
-          <div className="user-menu">
-            <span className="user-badge" title={`Signed in as ${user.email}`}>
-              {user.username}
-              {user.role && user.role !== 'USER' && (
-                <span className="user-role-tag">{user.role}</span>
-              )}
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                logout()
-                navigate('/')
-              }}
-              className="auth-btn auth-logout"
-            >
-              Logout
-            </button>
-          </div>
-        ) : (
-          <>
-            <Link to="/register" className="auth-btn auth-register">
-              Register
-            </Link>
-            <Link to="/login" className="auth-btn auth-login">
-              Login
-            </Link>
-          </>
+            <div className="user-profile-menu">
+              <button
+                type="button"
+                onClick={() => {
+                  logout()
+                  navigate('/')
+                }}
+                className="auth-btn auth-logout"
+              >
+                Logout
+              </button>
+              <Link
+                to="/profile"
+                className="username-badge"
+                style={{ textDecoration: 'none' }}
+                title={`View profile (${user.email})`}
+              >
+                {user.username}
+                {user.role && user.role !== 'USER' && (
+                  <span className="role-tag">{user.role}</span>
+                )}
+              </Link>
+            </div>
+            ) : (
+            <>
+              <Link to="/register" className="auth-btn auth-register">
+                Register
+              </Link>
+              <Link to="/login" className="auth-btn auth-login">
+                Login
+              </Link>
+            </>
         )}
-      </div>
+          </div>
     </header>
   )
 }
