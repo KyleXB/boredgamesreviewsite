@@ -53,20 +53,25 @@ const gameRepository = {
   },
 
   // Search games by title or publisher
+  // Accent-insensitive search by title or publisher
   async search(query) {
-    return await prisma.game.findMany({
-      where: {
-        OR: [
-          { title: { contains: query } },
-          { publisher: { contains: query } }
-        ]
-      },
+    const normalize = (str) =>
+      String(str ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+
+    const needle = normalize(query)
+    const candidates = await prisma.game.findMany({
       include: {
         genres: true,
         mechanics: true
-      },
-      take: 20
+      }
     })
+
+    return candidates
+      .filter((g) => normalize(g.title).includes(needle) || normalize(g.publisher).includes(needle))
+      .slice(0, 20)
   },
 
   // Category counts for landing page
@@ -187,6 +192,53 @@ const gameRepository = {
             create: { name }
           }))
         }
+      }
+    })
+  },
+
+  // Fetch user's reviews and game statuses with game categories for recommendations
+  async getUserInteractionHistory(userId) {
+    const [reviews, statuses] = await Promise.all([
+      prisma.review.findMany({
+        where: { userId },
+        include: {
+          game: {
+            include: { genres: true, mechanics: true, themes: true }
+          }
+        }
+      }),
+      prisma.userGameStatus.findMany({
+        where: { userId },
+        include: {
+          game: {
+            include: { genres: true, mechanics: true, themes: true }
+          }
+        }
+      })
+    ])
+    return { reviews, statuses }
+  },
+
+  // Find candidate games matching preferred genres, mechanics, or themes
+  async findCandidateRecommendations({ genreIds = [], mechanicIds = [], themeIds = [], excludeGameIds = [], take = 60 }) {
+    const orConditions = []
+    if (genreIds.length > 0) orConditions.push({ genres: { some: { id: { in: genreIds } } } })
+    if (mechanicIds.length > 0) orConditions.push({ mechanics: { some: { id: { in: mechanicIds } } } })
+    if (themeIds.length > 0) orConditions.push({ themes: { some: { id: { in: themeIds } } } })
+
+    if (orConditions.length === 0) return []
+
+    return await prisma.game.findMany({
+      where: {
+        id: { notIn: excludeGameIds },
+        OR: orConditions
+      },
+      take,
+      orderBy: { averageRating: 'desc' },
+      include: {
+        genres: true,
+        mechanics: true,
+        themes: true
       }
     })
   }
