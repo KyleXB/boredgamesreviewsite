@@ -129,8 +129,8 @@ export default function HomePage() {
             {popularGames.map((game, index) => {
               const splashStyle = game.image
                 ? {
-                    backgroundImage: `linear-gradient(to right, rgba(15, 23, 42, 0.90) 0%, rgba(26, 34, 52, 0.72) 100%), url("${game.image}")`
-                  }
+                  backgroundImage: `linear-gradient(to right, rgba(15, 23, 42, 0.90) 0%, rgba(26, 34, 52, 0.72) 100%), url("${game.image}")`
+                }
                 : {}
 
               return (
@@ -183,7 +183,7 @@ export default function HomePage() {
                 <h2>Your Board Game Recommendations</h2>
                 <span
                   className="info-bubble"
-                  title="Personalized recommendations based on games you have played, rated, or added to your collection."
+                  title="Recommendations are based on games you've reviewed positively and games you have a status assigned to on your profile. If you don't have any reviews or games with an assigned status, make some!"
                 >
                   ?
                 </span>
