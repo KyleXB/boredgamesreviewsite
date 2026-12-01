@@ -140,6 +140,41 @@ const gameRepository = {
     })
   },
 
+  // Find a game by exact title (used to warn about duplicates on manual entry)
+  async findByTitle(title) {
+    return await prisma.game.findFirst({
+      where: { title },
+      select: { id: true, title: true }
+    })
+  },
+
+  // Create a game entered manually by a moderator (no BGG ID needed)
+  async createGame(gameData) {
+    const { genres = [], mechanics = [], themes = [], baseGameId, ...rest } = gameData
+    const connectNames = (names) => ({
+      connectOrCreate: names.map(name => ({
+        where: { name },
+        create: { name }
+      }))
+    })
+
+    return await prisma.game.create({
+      data: {
+        ...rest,
+        ...(baseGameId ? { baseGame: { connect: { id: baseGameId } } } : {}),
+        genres: connectNames(genres),
+        mechanics: connectNames(mechanics),
+        themes: connectNames(themes)
+      },
+      include: {
+        genres: true,
+        mechanics: true,
+        themes: true,
+        baseGame: { select: { id: true, title: true } }
+      }
+    })
+  },
+
   // Upsert game from BGG or manual addition (FR-02)
   async upsertGame(gameData) {
     const { genres = [], mechanics = [], themes = [], ...rest } = gameData

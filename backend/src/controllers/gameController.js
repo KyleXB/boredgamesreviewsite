@@ -2,6 +2,7 @@
 const express = require('express')
 const router = express.Router()
 const gameService = require('../services/gameService')
+const { authenticateToken, requireRole } = require('../middlewares/authMiddleware')
 
 // GET /api/games/popular - Popular games for homepage sidebar
 router.get('/popular', async (req, res) => {
@@ -66,6 +67,20 @@ router.get('/', async (req, res) => {
     res.json(games)
   } catch (error) {
     res.status(500).json({ error: error.message })
+  }
+})
+
+// POST /api/games - Manually enter a new game profile (moderators and admins only)
+// Body: { title, description, publisher, yearPublished, minPlayers, maxPlayers,
+//         minPlaytime, maxPlaytime, minAge, complexity, image, thumbnail, bggId,
+//         isExpansion, baseGameId, genres: [], mechanics: [], themes: [],
+//         allowDuplicateTitle }
+router.post('/', authenticateToken, requireRole(['MODERATOR', 'ADMIN']), async (req, res) => {
+  try {
+    const game = await gameService.createGame(req.body)
+    res.status(201).json(game)
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message, code: error.code })
   }
 })
 

@@ -11,6 +11,62 @@ function decodeHtml(str) {
     .replace(/&gt;/g, '>')
 }
 
+
+// ---- Validation helpers for manually entered games ----
+function badRequest(message) {
+  const error = new Error(message)
+  error.status = 400
+  return error
+}
+
+// Optional whole number within a range; '' / null / undefined -> null
+function optionalInt(value, label, min, max) {
+  if (value === undefined || value === null || value === '') return null
+  const n = Number(value)
+  if (!Number.isInteger(n)) throw badRequest(`${label} must be a whole number.`)
+  if (n < min || n > max) throw badRequest(`${label} must be between ${min} and ${max}.`)
+  return n
+}
+
+function optionalText(value, label, maxLength) {
+  if (value === undefined || value === null) return null
+  if (typeof value !== 'string') throw badRequest(`${label} must be text.`)
+  const trimmed = value.trim()
+  if (trimmed.length > maxLength) throw badRequest(`${label} can be at most ${maxLength} characters.`)
+  return trimmed || null
+}
+
+function optionalUrl(value, label) {
+  const text = optionalText(value, label, 2000)
+  if (!text) return null
+  let url
+  try { url = new URL(text) } catch { throw badRequest(`${label} must be a valid web address.`) }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    throw badRequest(`${label} must start with http:// or https://.`)
+  }
+  return text
+}
+
+// List of category names: trimmed, no blanks, no duplicates (case-insensitive)
+function nameList(value, label) {
+  if (value === undefined || value === null) return []
+  if (!Array.isArray(value)) throw badRequest(`${label} must be a list.`)
+  const seen = new Set()
+  const result = []
+  for (const item of value) {
+    if (typeof item !== 'string') throw badRequest(`${label} must only contain text.`)
+    const name = item.trim()
+    if (!name) continue
+    if (name.length > 80) throw badRequest(`Each ${label.toLowerCase()} name can be at most 80 characters.`)
+    const key = name.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    result.push(name)
+  }
+  if (result.length > 30) throw badRequest(`At most 30 ${label.toLowerCase()} per game.`)
+  return result
+}
+
 const gameService = {
   // Get all games with pagination
   async getAllGames(options) {
@@ -72,6 +128,80 @@ const gameService = {
         rating
       }
     })
+  },
+
+  // Create a game profile entered manually by a moderator
+  async createGame(input = {}) {
+    const title = optionalText(input.title, 'Title', 200)
+    if (!title) throw badRequest('Title is required.')
+
+    const maxYear = new Date().getFullYear() + 5
+    const data = {
+      title,
+      description: optionalText(input.description, 'Description', 20000),
+      publisher: optionalText(input.publisher, 'Publisher', 200),
+      yearPublished: optionalInt(input.yearPublished, 'Year published', -5000, maxYear),
+      minPlayers: optionalInt(input.minPlayers, 'Minimum players', 1, 100),
+      maxPlayers: optionalInt(input.maxPlayers, 'Maximum players', 1, 100),
+      minPlaytime: optionalInt(input.minPlaytime, 'Minimum playtime', 0, 10000),
+      maxPlaytime: optionalInt(input.maxPlaytime, 'Maximum playtime', 0, 10000),
+      minAge: optionalInt(input.minAge, 'Minimum age', 0, 99) ?? 0,
+      bggId: optionalInt(input.bggId, 'BoardGameGeek ID', 1, 100000000),
+      image: optionalUrl(input.image, 'Image URL'),
+      thumbnail: optionalUrl(input.thumbnail, 'Thumbnail URL'),
+      isExpansion: input.isExpansion === true,
+      genres: nameList(input.genres, 'Genres'),
+      mechanics: nameList(input.mechanics, 'Mechanics'),
+      themes: nameList(input.themes, 'Themes')
+    }
+
+    // Complexity: 0–5, decimals allowed
+    if (input.complexity !== undefined && input.complexity !== null && input.complexity !== '') {
+      const c = Number(input.complexity)
+      if (!Number.isFinite(c) || c < 0 || c > 5) throw badRequest('Complexity must be a number from 0 to 5.')
+      data.complexity = Math.round(c * 100) / 100
+    }
+
+    if (data.minPlayers && data.maxPlayers && data.maxPlayers < data.minPlayers) {
+      throw badRequest('Maximum players cannot be lower than minimum players.')
+    }
+    if (data.minPlaytime !== null && data.maxPlaytime !== null && data.maxPlaytime < data.minPlaytime) {
+      throw badRequest('Maximum playtime cannot be lower than minimum playtime.')
+    }
+
+    // Thumbnail falls back to the main image
+    if (!data.thumbnail && data.image) data.thumbnail = data.image
+
+    // Expansions can point at their base game
+    if (data.isExpansion && input.baseGameId) {
+      const baseGame = await gameRepository.findById(String(input.baseGameId))
+      if (!baseGame) throw badRequest('The chosen base game no longer exists.')
+      data.baseGameId = baseGame.id
+    }
+
+    if (data.bggId !== null) {
+      const existing = await gameRepository.findByBggId(data.bggId)
+      if (existing) {
+        const error = new Error(`A game with BoardGameGeek ID ${data.bggId} already exists: "${decodeHtml(existing.title)}".`)
+        error.status = 409
+        throw error
+      }
+    } else {
+      delete data.bggId // keep the column empty instead of storing null explicitly
+    }
+
+    // Same title is allowed (reprints, editions) unless the caller hasn't confirmed it
+    if (!input.allowDuplicateTitle) {
+      const sameTitle = await gameRepository.findByTitle(title)
+      if (sameTitle) {
+        const error = new Error(`A game called "${decodeHtml(sameTitle.title)}" already exists.`)
+        error.status = 409
+        error.code = 'DUPLICATE_TITLE'
+        throw error
+      }
+    }
+
+    return await gameRepository.createGame(data)
   },
 
   // Category counts breakdown for the landing page (Genres, Mechanics, Themes)

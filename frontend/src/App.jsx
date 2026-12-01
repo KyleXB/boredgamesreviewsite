@@ -1,12 +1,13 @@
 import { BrowserRouter, Routes, Route } from 'react-router'
 import { AuthProvider } from './context/AuthContext'
 import Header from './components/Header'
-import HomePage from './pages/HomePage'
+import HomePage from './pages/1'
 import GamePage from './pages/GamePage'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import SearchPage from './pages/SearchPage'
+import AddGamePage from './pages/AddGamePage'
 import './App.css'
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
           <Route path="/register" element={<SignupPage />} />
           <Route path="/forgot" element={<ForgotPasswordPage />} />
           <Route path="/search" element={<SearchPage />} />
+          <Route path="/moderation/add-game" element={<AddGamePage />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
