@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation, useSearchParams } from 'react-router'
+import { useAuth } from '../context/AuthContext'
 import './Header.css'
 
 const CATEGORY_VALUES = ['all', 'board-games', 'expansions', 'publishers', 'genres', 'mechanics', 'themes', 'users']
 
 export default function Header() {
+  const { user, isAuthenticated, logout } = useAuth()
   const [category, setCategory] = useState('all')
   const [query, setQuery] = useState('')
   const navigate = useNavigate()
@@ -68,14 +70,37 @@ export default function Header() {
         />
       </form>
 
-      {/* Right Auth Links */}
+      {/* Right Auth Links / User Menu */}
       <div className="header-auth">
-        <Link to="/register" className="auth-btn auth-register">
-          Register
-        </Link>
-        <Link to="/login" className="auth-btn auth-login">
-          Login
-        </Link>
+        {isAuthenticated && user ? (
+          <div className="user-menu">
+            <span className="user-badge" title={`Signed in as ${user.email}`}>
+              {user.username}
+              {user.role && user.role !== 'USER' && (
+                <span className="user-role-tag">{user.role}</span>
+              )}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                logout()
+                navigate('/')
+              }}
+              className="auth-btn auth-logout"
+            >
+              Logout
+            </button>
+          </div>
+        ) : (
+          <>
+            <Link to="/register" className="auth-btn auth-register">
+              Register
+            </Link>
+            <Link to="/login" className="auth-btn auth-login">
+              Login
+            </Link>
+          </>
+        )}
       </div>
     </header>
   )
