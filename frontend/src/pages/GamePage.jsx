@@ -48,6 +48,7 @@ export default function GamePage() {
   const [hoveredRating, setHoveredRating] = useState(0)
   const [reviewText, setReviewText] = useState('')
   const { user, token } = useAuth()
+  const isLoggedIn = Boolean(user && token)
   const [isSavingReview, setIsSavingReview] = useState(false)
   const [reviewError, setReviewError] = useState('')
   const [reviewSort, setReviewSort] = useState('date')
@@ -342,9 +343,30 @@ export default function GamePage() {
             </div>
           </div>
 
-          <button type="button" className="game-page__review-button" onClick={openReviewModal}>
-            {hasReviewed ? 'Edit your review' : 'Write a review'}
-          </button>
+          <div
+            className="game-page__review-button-wrap"
+            tabIndex={isLoggedIn ? undefined : 0}
+            aria-describedby={!isLoggedIn ? 'review-login-tooltip' : undefined}
+          >
+            <button
+              type="button"
+              className="game-page__review-button"
+              onClick={openReviewModal}
+              disabled={!isLoggedIn}
+            >
+              {hasReviewed ? 'Edit your review' : 'Write a review'}
+            </button>
+
+            {!isLoggedIn && (
+              <span
+                className="game-page__review-tooltip"
+                id="review-login-tooltip"
+                role="tooltip"
+              >
+                Please log in to save a review.
+              </span>
+            )}
+          </div>
       </div>
 
       <div className="game-page__details">
