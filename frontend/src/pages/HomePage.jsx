@@ -189,7 +189,7 @@ export default function HomePage() {
                 </span>
               </div>
               {userLoggedIn && (
-                <span className="rec-subtitle">Curated from your play history and preferred mechanics</span>
+                <span className="rec-subtitle">Curated from your game history and reviews</span>
               )}
             </div>
 
