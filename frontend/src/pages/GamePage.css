@@ -434,7 +434,10 @@
   align-items: stretch;
   gap: 20px;
   width: 100%;
+  text-align: center;
 }
+
+
 
 .review-modal__review {
   display: flex;

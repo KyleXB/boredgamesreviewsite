@@ -128,25 +128,66 @@ export default function GamePage() {
   useEffect(() => {
     if (!isReviewOpen) return
 
-    const preventBackgroundScroll = (event) => {
-      if (
-        event.target instanceof Element &&
-        event.target.closest('.review-modal')
-      ) {
-        return
+    let touchStartY = 0
+
+    function canScrollInsideModal(target, deltaY) {
+      if (!(target instanceof Element)) return false
+
+      const modal = target.closest('.review-modal')
+      if (!modal) return false
+
+      let element = target
+
+      while (element && modal.contains(element)) {
+        const overflowY = window.getComputedStyle(element).overflowY
+        const isScrollable =
+          (overflowY === 'auto' || overflowY === 'scroll') &&
+          element.scrollHeight > element.clientHeight
+
+        if (isScrollable) {
+          const canScrollDown =
+            deltaY > 0 &&
+            element.scrollTop + element.clientHeight < element.scrollHeight
+          const canScrollUp = deltaY < 0 && element.scrollTop > 0
+
+          if (canScrollDown || canScrollUp) return true
+        }
+
+        if (element === modal) break
+        element = element.parentElement
       }
 
-      event.preventDefault()
+      return false
+    }
+
+    function handleTouchStart(event) {
+      touchStartY = event.touches[0]?.clientY ?? 0
+    }
+
+    function preventPageScroll(event) {
+      const deltaY =
+        event.type === 'wheel'
+          ? event.deltaY
+          : touchStartY - (event.touches[0]?.clientY ?? touchStartY)
+
+      if (!canScrollInsideModal(event.target, deltaY)) {
+        event.preventDefault()
+      }
     }
 
     const options = { capture: true, passive: false }
 
-    document.addEventListener('wheel', preventBackgroundScroll, options)
-    document.addEventListener('touchmove', preventBackgroundScroll, options)
+    document.addEventListener('wheel', preventPageScroll, options)
+    document.addEventListener('touchstart', handleTouchStart, {
+      capture: true,
+      passive: true,
+    })
+    document.addEventListener('touchmove', preventPageScroll, options)
 
     return () => {
-      document.removeEventListener('wheel', preventBackgroundScroll, options)
-      document.removeEventListener('touchmove', preventBackgroundScroll, options)
+      document.removeEventListener('wheel', preventPageScroll, options)
+      document.removeEventListener('touchstart', handleTouchStart, true)
+      document.removeEventListener('touchmove', preventPageScroll, options)
     }
   }, [isReviewOpen])
 
