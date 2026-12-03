@@ -70,6 +70,81 @@ const accountRepository = {
         updatedAt: true
       }
     })
+  },
+
+  // Delete user and all associated data (reviews, comments, game statuses)
+  async deleteById(userId) {
+    return await prisma.$transaction([
+      prisma.comment.deleteMany({ where: { userId } }),
+      prisma.review.deleteMany({ where: { userId } }),
+      prisma.userGameStatus.deleteMany({ where: { userId } }),
+      prisma.user.delete({ where: { id: userId } })
+    ])
+  },
+
+  // Get all game statuses for a user
+  async getGameStatuses(userId) {
+    return await prisma.userGameStatus.findMany({
+      where: { userId },
+      include: {
+        game: {
+          select: {
+            id: true,
+            title: true,
+            yearPublished: true,
+            image: true,
+            thumbnail: true
+          }
+        }
+      },
+      orderBy: { updatedAt: 'desc' }
+    })
+  },
+
+  // Set or update a user's status for a specific game
+  async upsertGameStatus(userId, gameId, status) {
+    return await prisma.userGameStatus.upsert({
+      where: { userId_gameId: { userId, gameId } },
+      update: { status },
+      create: { userId, gameId, status },
+      include: {
+        game: {
+          select: {
+            id: true,
+            title: true,
+            yearPublished: true,
+            image: true,
+            thumbnail: true
+          }
+        }
+      }
+    })
+  },
+
+  // Remove a user's status for a specific game
+  async deleteGameStatus(userId, gameId) {
+    return await prisma.userGameStatus.deleteMany({
+      where: { userId, gameId }
+    })
+  },
+
+  // Get all reviews/ratings left by a user
+  async getUserReviews(userId) {
+    return await prisma.review.findMany({
+      where: { userId },
+      include: {
+        game: {
+          select: {
+            id: true,
+            title: true,
+            yearPublished: true,
+            image: true,
+            thumbnail: true
+          }
+        }
+      },
+      orderBy: { updatedAt: 'desc' }
+    })
   }
 }
 
