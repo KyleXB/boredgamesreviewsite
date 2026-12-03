@@ -41,6 +41,8 @@ export default function HomePage() {
   const [rawMechanics, setRawMechanics] = useState([])
   const [rawThemes, setRawThemes] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0) // bump to retry loading
 
   const carouselRef = useRef(null)
 
@@ -54,41 +56,53 @@ export default function HomePage() {
     }
   }
 
-  // Fetch live games, categories, and recommendations from backend
+  // Fetch live games, categories, and recommendations from the backend database.
+  // Each section loads on its own, so one failing request doesn't empty the others.
   useEffect(() => {
+    let cancelled = false
+
+    async function getJson(path) {
+      const res = await fetch(`${API_BASE_URL}${path}`)
+      if (!res.ok) throw new Error(`${path} answered with status ${res.status}`)
+      return res.json()
+    }
+
     async function fetchHomeData() {
-      try {
-        const [popRes, recRes, catRes] = await Promise.all([
-          fetch(`${API_BASE_URL}/games/popular`),
-          fetch(`${API_BASE_URL}/recommendations`),
-          fetch(`${API_BASE_URL}/games/categories`)
-        ])
+      setLoading(true)
+      setLoadError('')
 
-        if (popRes.ok) {
-          const popData = await popRes.json()
-          setPopularGames(popData)
-        }
+      const [pop, rec, cat] = await Promise.allSettled([
+        getJson('/games/popular'),
+        getJson('/recommendations'),
+        getJson('/games/categories')
+      ])
+      if (cancelled) return
 
-        if (recRes.ok) {
-          const recData = await recRes.json()
-          setRecommendedGames(recData)
-        }
-
-        if (catRes.ok) {
-          const catData = await catRes.json()
-          setRawGenres(catData.genres || [])
-          setRawMechanics(catData.mechanics || [])
-          setRawThemes(catData.themes || [])
-        }
-      } catch (err) {
-        console.warn('Could not load live backend data, keeping fallback/empty:', err)
-      } finally {
-        setLoading(false)
+      if (pop.status === 'fulfilled') setPopularGames(pop.value)
+      if (rec.status === 'fulfilled') setRecommendedGames(rec.value)
+      if (cat.status === 'fulfilled') {
+        setRawGenres(cat.value.genres || [])
+        setRawMechanics(cat.value.mechanics || [])
+        setRawThemes(cat.value.themes || [])
       }
+
+      const failed = [pop, rec, cat].filter(r => r.status === 'rejected')
+      if (failed.length > 0) {
+        failed.forEach(r => console.warn('Could not load home page data:', r.reason))
+        // fetch throws a TypeError when the server can't be reached at all
+        const serverUnreachable = failed.some(r => r.reason instanceof TypeError)
+        setLoadError(
+          serverUnreachable
+            ? `Couldn't reach the server at ${API_BASE_URL}. Make sure the backend is running (npm start in the backend folder), then press Retry.`
+            : 'Part of the home page could not be loaded from the server. Press Retry to try again.'
+        )
+      }
+      setLoading(false)
     }
 
     fetchHomeData()
-  }, [])
+    return () => { cancelled = true }
+  }, [reloadKey])
 
   // Sorted items based on current sort direction (asc: A-Z, desc: Z-A)
   const sortedGenres = useMemo(() => {
@@ -144,6 +158,21 @@ export default function HomePage() {
         </div>
       </div>
 
+      {/* Shown when the backend can't be reached or a request fails */}
+      {loadError && (
+        <div className="home-load-error" role="alert">
+          <span>{loadError}</span>
+          <button
+            type="button"
+            className="auth-toggle-btn"
+            onClick={() => setReloadKey(k => k + 1)}
+            disabled={loading}
+          >
+            {loading ? 'Loading…' : 'Retry'}
+          </button>
+        </div>
+      )}
+
       <div className="home-layout">
         {/* Left Column: Popular This Week */}
         <aside className="sidebar-popular">
@@ -152,6 +181,9 @@ export default function HomePage() {
           </div>
 
           <div className="popular-list">
+            {loading && popularGames.length === 0 && (
+              <p className="home-loading">Loading games…</p>
+            )}
             {popularGames.map((game, index) => {
               const splashStyle = game.image
                 ? {

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation, useSearchParams } from 'react-router'
+import { useAuth } from '../context/AuthContext'
 import './Header.css'
 
 const CATEGORY_VALUES = ['all', 'board-games', 'expansions', 'publishers', 'genres', 'mechanics', 'themes', 'users']
@@ -10,6 +11,7 @@ export default function Header() {
   const navigate = useNavigate()
   const location = useLocation()
   const [searchParams] = useSearchParams()
+  const { user, isAuthenticated, logout } = useAuth()
 
   // On the search page, show the current search in the bar
   // (e.g. after following a link from the home page, or pressing Back)
@@ -68,15 +70,31 @@ export default function Header() {
         />
       </form>
 
-      {/* Right Auth Links */}
-      <div className="header-auth">
-        <Link to="/register" className="auth-btn auth-register">
-          Register
-        </Link>
-        <Link to="/login" className="auth-btn auth-login">
-          Login
-        </Link>
-      </div>
+      {/* Right: who is logged in, or Register / Login */}
+      {isAuthenticated ? (
+        <div className="header-auth user-profile-menu">
+          <span className="username-badge">{user?.username}</span>
+          {user?.role && user.role !== 'USER' && (
+            <span className="role-tag">{user.role.toLowerCase()}</span>
+          )}
+          <button
+            type="button"
+            className="auth-btn auth-logout"
+            onClick={() => { logout(); navigate('/') }}
+          >
+            Log out
+          </button>
+        </div>
+      ) : (
+        <div className="header-auth">
+          <Link to="/register" className="auth-btn auth-register">
+            Register
+          </Link>
+          <Link to="/login" state={{ from: location.pathname + location.search }} className="auth-btn auth-login">
+            Login
+          </Link>
+        </div>
+      )}
     </header>
   )
 }

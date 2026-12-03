@@ -617,3 +617,26 @@
   }
 }
 
+/* Message shown when the backend can't be reached */
+.home-load-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid #e05a5a;
+  border-radius: 8px;
+  background: #fdecea;
+  color: #9b1c1c;
+  line-height: 1.4;
+}
+
+.home-load-error button {
+  flex-shrink: 0;
+}
+
+.home-loading {
+  opacity: 0.7;
+  padding: 8px 0;
+}

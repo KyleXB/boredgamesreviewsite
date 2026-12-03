@@ -148,6 +148,17 @@ const gameRepository = {
     })
   },
 
+  // Next unused number in the range reserved for manually added games
+  // (see MANUAL_ID_START in gameService)
+  async nextManualBggId(rangeStart) {
+    const highest = await prisma.game.findFirst({
+      where: { bggId: { gte: rangeStart } },
+      orderBy: { bggId: 'desc' },
+      select: { bggId: true }
+    })
+    return highest ? highest.bggId + 1 : rangeStart
+  },
+
   // Create a game entered manually by a moderator (no BGG ID needed)
   async createGame(gameData) {
     const { genres = [], mechanics = [], themes = [], baseGameId, ...rest } = gameData

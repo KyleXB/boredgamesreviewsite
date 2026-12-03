@@ -12,6 +12,12 @@ function decodeHtml(str) {
 }
 
 
+// Manually added games get an ID number from this range, so it can never clash
+// with a real BoardGameGeek ID (those are far lower, currently under 1 million).
+// The seed scripts match games by bggId, so a clash would let an import
+// overwrite a manually added game.
+const MANUAL_ID_START = 1000000001
+
 // ---- Validation helpers for manually entered games ----
 function badRequest(message) {
   const error = new Error(message)
@@ -186,8 +192,6 @@ const gameService = {
         error.status = 409
         throw error
       }
-    } else {
-      delete data.bggId // keep the column empty instead of storing null explicitly
     }
 
     // Same title is allowed (reprints, editions) unless the caller hasn't confirmed it
@@ -201,7 +205,21 @@ const gameService = {
       }
     }
 
-    return await gameRepository.createGame(data)
+    // No BoardGameGeek ID given: use the next unused number in the manual range.
+    // Retry if two moderators save at the same moment and pick the same number.
+    const autoId = data.bggId === null
+    for (let attempt = 0; attempt < 5; attempt++) {
+      if (autoId) data.bggId = await gameRepository.nextManualBggId(MANUAL_ID_START)
+      try {
+        return await gameRepository.createGame(data)
+      } catch (error) {
+        const bggIdTaken = error.code === 'P2002' && String(error.meta?.target ?? error.message).includes('bggId')
+        if (!(autoId && bggIdTaken)) throw error
+      }
+    }
+    const error = new Error('Could not find a free ID for the game. Please try again.')
+    error.status = 503
+    throw error
   },
 
   // Category counts breakdown for the landing page (Genres, Mechanics, Themes)

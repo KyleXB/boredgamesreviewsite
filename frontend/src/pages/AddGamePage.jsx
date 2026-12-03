@@ -241,7 +241,7 @@ export default function AddGamePage() {
 
         {savedGame && (
           <div className="ag-notice ag-notice-success">
-            “{savedGame.title}” was added to the database.{' '}
+            “{savedGame.title}” was added to the database with ID {savedGame.bggId}.{' '}
             <Link to={`/game/${savedGame.id}`}>View game page</Link>
             <button type="button" className="ag-link-btn" onClick={() => setSavedGame(null)}>Enter another game</button>
           </div>
@@ -343,8 +343,15 @@ export default function AddGamePage() {
             <legend>Other</legend>
             <div className="ag-grid">
               <div className="ag-field">
-                <label htmlFor="bggId">BoardGameGeek ID</label>
-                <input id="bggId" type="number" min="1" value={form.bggId} onChange={set('bggId')} />
+                <label htmlFor="bggId">BoardGameGeek ID (optional)</label>
+                <input
+                  id="bggId"
+                  type="number"
+                  min="1"
+                  placeholder="Leave empty for a new ID"
+                  value={form.bggId}
+                  onChange={set('bggId')}
+                />
               </div>
               <div className="ag-field ag-checkbox-field">
                 <label>
