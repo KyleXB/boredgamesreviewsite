@@ -96,9 +96,43 @@ export default function ProfilePage() {
     }
   }
 
-  const handleRemoveStatus = async (gameId) => {
+  const handleToggleStatus = async (gameId, status) => {
+    if (status === 'PLAYED' && reviewedGameIds.has(gameId)) return
+    const hasStatus = statuses.some((s) => s.gameId === gameId && s.status === status)
     try {
-      const res = await fetch(`${API_BASE_URL}/accounts/me/statuses/${gameId}`, {
+      if (hasStatus) {
+        const res = await fetch(`${API_BASE_URL}/accounts/me/statuses/${gameId}?status=${status}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` }
+        })
+        if (!res.ok) {
+          const data = await res.json()
+          throw new Error(data.error || 'Failed to remove status.')
+        }
+        setStatuses((prev) =>
+          prev.filter((item) => !(item.gameId === gameId && item.status === status))
+        )
+      } else {
+        const res = await fetch(`${API_BASE_URL}/accounts/me/statuses/${gameId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({ status })
+        })
+        const created = await res.json()
+        if (!res.ok) throw new Error(created.error || 'Failed to set status.')
+        setStatuses((prev) => [...prev, created])
+      }
+    } catch (err) {
+      setStatusError(err.message)
+    }
+  }
+
+  const handleRemoveStatus = async (gameId, status) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/accounts/me/statuses/${gameId}?status=${status}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
       })
@@ -106,7 +140,9 @@ export default function ProfilePage() {
         const data = await res.json()
         throw new Error(data.error || 'Failed to remove status.')
       }
-      setStatuses((prev) => prev.filter((item) => item.gameId !== gameId))
+      setStatuses((prev) =>
+        prev.filter((item) => !(item.gameId === gameId && item.status === status))
+      )
     } catch (err) {
       setStatusError(err.message)
     }
@@ -144,9 +180,15 @@ export default function ProfilePage() {
     )
   }
 
+  const reviewedGameIds = new Set(reviews.map((r) => r.gameId))
+
+  const uniqueAllGames = Array.from(
+    new Map(statuses.map((item) => [item.gameId, item])).values()
+  )
+
   const filteredStatuses =
     activeTab === 'ALL'
-      ? statuses
+      ? uniqueAllGames
       : statuses.filter((item) => item.status === activeTab)
 
   return (
@@ -168,7 +210,7 @@ export default function ProfilePage() {
               {STATUS_TABS.map((tab) => {
                 const count =
                   tab.key === 'ALL'
-                    ? statuses.length
+                    ? uniqueAllGames.length
                     : statuses.filter((s) => s.status === tab.key).length
                 return (
                   <button
@@ -194,7 +236,7 @@ export default function ProfilePage() {
             ) : (
               <div className="status-game-list">
                 {filteredStatuses.map((item) => (
-                  <div key={item.gameId} className="status-game-card">
+                  <div key={`${item.gameId}-${item.status}`} className="status-game-card">
                     <Link to={`/game/${item.gameId}`} className="status-game-link">
                       {(item.game?.thumbnail || item.game?.image) && (
                         <img
@@ -212,26 +254,50 @@ export default function ProfilePage() {
                     </Link>
 
                     <div className="status-game-actions">
-                      <select
-                        value={item.status}
-                        onChange={(e) => handleStatusChange(item.gameId, e.target.value)}
-                        className="status-select"
-                        aria-label={`Change status for ${item.game?.title}`}
-                      >
-                        {STATUS_OPTIONS.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                      <button
-                        type="button"
-                        className="status-remove-btn"
-                        onClick={() => handleRemoveStatus(item.gameId)}
-                        title="Remove from list"
-                      >
-                        Remove
-                      </button>
+                      {activeTab === 'ALL' ? (
+                        <div className="status-ipo-group" role="group" aria-label={`Statuses for ${item.game?.title}`}>
+                          {[
+                            { key: 'WISHLIST', short: 'I', label: 'Interested' },
+                            { key: 'PLAYED', short: 'P', label: 'Played' },
+                            { key: 'OWNED', short: 'O', label: 'Owned' }
+                          ].map(({ key, short, label }) => {
+                            const isReviewed = reviewedGameIds.has(item.gameId)
+                            const isPlayedLocked = key === 'PLAYED' && isReviewed
+                            const isActive =
+                              statuses.some((s) => s.gameId === item.gameId && s.status === key) ||
+                              (key === 'PLAYED' && isReviewed)
+
+                            return (
+                              <button
+                                key={key}
+                                type="button"
+                                className={`status-ipo-btn ${isActive ? 'active' : ''} ${isPlayedLocked ? 'locked' : ''}`}
+                                disabled={isPlayedLocked}
+                                aria-pressed={isActive}
+                                title={
+                                  isPlayedLocked
+                                    ? 'Delete your review before removing from Played.'
+                                    : label
+                                }
+                                onClick={() => handleToggleStatus(item.gameId, key)}
+                              >
+                                {short}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      ) : (
+                        !item.isFromReview && !(item.status === 'PLAYED' && reviewedGameIds.has(item.gameId)) && (
+                          <button
+                            type="button"
+                            className="status-remove-btn"
+                            onClick={() => handleRemoveStatus(item.gameId, item.status)}
+                            title="Remove from this list"
+                          >
+                            Remove
+                          </button>
+                        )
+                      )}
                     </div>
                   </div>
                 ))}

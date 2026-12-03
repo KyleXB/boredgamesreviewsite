@@ -96,7 +96,8 @@ router.put('/me/statuses/:gameId', authenticateToken, async (req, res) => {
  */
 router.delete('/me/statuses/:gameId', authenticateToken, async (req, res) => {
   try {
-    const result = await accountService.removeGameStatus(req.user.id, req.params.gameId)
+    const status = req.query.status || req.body?.status || null
+    const result = await accountService.removeGameStatus(req.user.id, req.params.gameId, status)
     res.status(200).json(result)
   } catch (err) {
     const status = err.status || 500

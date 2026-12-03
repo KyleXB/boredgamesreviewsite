@@ -158,10 +158,31 @@ const accountService = {
   },
 
   /**
-   * Get all statused games for a user
+   * Get all statused games for a user (and ensure reviewed games appear as PLAYED)
    */
   async getGameStatuses(userId) {
-    return await accountRepository.getGameStatuses(userId)
+    const [statuses, reviews] = await Promise.all([
+      accountRepository.getGameStatuses(userId),
+      accountRepository.getUserReviews(userId)
+    ])
+
+    const hasPlayed = new Set(
+      statuses.filter((s) => s.status === 'PLAYED').map((s) => s.gameId)
+    )
+
+    const syntheticPlayed = reviews
+      .filter((r) => !hasPlayed.has(r.gameId))
+      .map((r) => ({
+        id: `reviewed-${r.gameId}`,
+        userId,
+        gameId: r.gameId,
+        status: 'PLAYED',
+        updatedAt: r.updatedAt,
+        isFromReview: true,
+        game: r.game
+      }))
+
+    return [...statuses, ...syntheticPlayed]
   },
 
   /**
@@ -178,8 +199,12 @@ const accountService = {
   /**
    * Remove a user's status for a game
    */
-  async removeGameStatus(userId, gameId) {
-    await accountRepository.deleteGameStatus(userId, gameId)
+  async removeGameStatus(userId, gameId, status = null) {
+    const normalized = status ? String(status).toUpperCase() : null
+    if (normalized && !VALID_GAME_STATUSES.includes(normalized)) {
+      throw { status: 400, message: `Invalid status. Must be one of: ${VALID_GAME_STATUSES.join(', ')}.` }
+    }
+    await accountRepository.deleteGameStatus(userId, gameId, normalized)
     return { message: 'Game status removed.' }
   },
 

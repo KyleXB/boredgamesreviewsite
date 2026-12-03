@@ -101,10 +101,10 @@ const accountRepository = {
     })
   },
 
-  // Set or update a user's status for a specific game
+  // Set a user's status for a specific game (supports multiple statuses per game)
   async upsertGameStatus(userId, gameId, status) {
     return await prisma.userGameStatus.upsert({
-      where: { userId_gameId: { userId, gameId } },
+      where: { userId_gameId_status: { userId, gameId, status } },
       update: { status },
       create: { userId, gameId, status },
       include: {
@@ -121,11 +121,10 @@ const accountRepository = {
     })
   },
 
-  // Remove a user's status for a specific game
-  async deleteGameStatus(userId, gameId) {
-    return await prisma.userGameStatus.deleteMany({
-      where: { userId, gameId }
-    })
+  // Remove a user's status (or all statuses if status is omitted) for a specific game
+  async deleteGameStatus(userId, gameId, status = null) {
+    const where = status ? { userId, gameId, status } : { userId, gameId }
+    return await prisma.userGameStatus.deleteMany({ where })
   },
 
   // Get all reviews/ratings left by a user
