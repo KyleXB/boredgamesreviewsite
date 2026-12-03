@@ -691,3 +691,87 @@
   opacity: 0.45;
   cursor: default;
 }
+
+/* ---- Moderator tools: remove any review or rating ---- */
+.game-page__mod-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.game-page__mod-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #ffaa00;
+}
+
+.game-page__mod-btn {
+  padding: 4px 10px;
+  border: 1px solid #777;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.game-page__mod-btn:hover {
+  border-color: currentColor;
+}
+
+.game-page__mod-btn--danger {
+  border-color: #e05a5a;
+  color: #e05a5a;
+}
+
+.game-page__mod-btn--danger:hover {
+  border-color: #ff7777;
+  color: #ff7777;
+}
+
+.game-page__mod-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.game-page__mod-error {
+  color: #e05a5a;
+  margin-top: 12px;
+}
+
+.game-page__mod-ratings {
+  margin-top: 24px;
+  padding: 12px 16px;
+  border: 1px dashed #ffaa00;
+  border-radius: 6px;
+}
+
+.game-page__mod-ratings summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.game-page__mod-ratings ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.game-page__mod-ratings li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid #444;
+}
+
+.game-page__mod-ratings time {
+  color: #aaa;
+  font-size: 0.85rem;
+}
