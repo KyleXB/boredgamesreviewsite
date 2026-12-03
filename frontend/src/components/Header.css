@@ -6,9 +6,9 @@
   flex-wrap: nowrap; /* Forces everything on a single line */
   gap: 12px;
   padding: 10px 16px;
-  background-color: #000000;
-  border-bottom: 1px solid #ffffff;
-  color: #ffffff;
+  background-color: #111827;
+  border-bottom: 1px solid #1f2937;
+  color: #f3f4f6;
   box-sizing: border-box;
   width: 100%;
   overflow: visible;
@@ -39,16 +39,17 @@
   flex: 1 1 auto;
   max-width: 650px;
   min-width: 0; /* Critical for flex child to shrink below its content size */
-  border: 1px solid #ffffff;
-  background-color: transparent;
+  border: 1px solid #374151;
+  border-radius: 6px;
+  background-color: #0f172a;
   overflow: hidden; /* Allows input text/placeholder to clip inside */
 }
 
 .search-dropdown {
-  background-color: #000000;
-  color: #ffffff;
+  background-color: #0f172a;
+  color: #f3f4f6;
   border: none;
-  border-right: 1px solid #ffffff;
+  border-right: 1px solid #1f2937;
   padding: 8px 10px;
   font-size: 14px;
   cursor: pointer;
@@ -58,15 +59,15 @@
 }
 
 .search-dropdown option {
-  background-color: #1a1a1a;
-  color: #ffffff;
+  background-color: #111827;
+  color: #f3f4f6;
 }
 
 .search-input {
   flex: 1 1 0;
   min-width: 0; /* Allows input to shrink as small as needed */
-  background-color: transparent;
-  color: #ffffff;
+  background-color: #0f172a;
+  color: #f3f4f6;
   border: none;
   padding: 8px 10px;
   font-size: 14px;
@@ -78,7 +79,8 @@
 }
 
 .search-input::placeholder {
-  color: #a0a0a0;
+  color: #9ca3af;
+  opacity: 1;
   text-overflow: clip;
 }
 
@@ -112,8 +114,8 @@
 
 .username-badge:hover,
 .username-badge[aria-expanded="true"] {
-  background: #ffffff;
-  color: #000000;
+  border-color: #4b5563;
+  background: #374151;
 }
 
 .user-menu-dropdown {
@@ -189,22 +191,24 @@
   justify-content: center;
   padding: 8px 14px;
   text-decoration: none;
-  color: #ffffff;
+  color: #f3f4f6;
   font-size: 14px;
-  border: 1px solid #ffffff;
-  background-color: transparent;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  border: 1px solid #374151;
+  border-radius: 6px;
+  background-color: #1f2937;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   white-space: nowrap;
 }
 
-/* Adjacent border collapse so they share the middle line */
+/* Keep small gap when two auth buttons sit side by side */
 .auth-btn + .auth-btn {
-  border-left: none;
+  margin-left: 8px;
 }
 
 .auth-btn:hover {
-  background-color: #ffffff;
-  color: #000000;
+  background-color: #374151;
+  border-color: #4b5563;
+  color: #ffffff;
 }
 
 /* Dynamic space saving on very small screens while keeping 1 single row */

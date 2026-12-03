@@ -12,11 +12,8 @@ const API_BASE_URL = 'http://localhost:3001/api'
 const searchFilterUrl = (param, value) => `/search?${param}=${encodeURIComponent(value)}`
 
 export default function HomePage() {
-  const { isAuthenticated } = useAuth()
-
-  // Dev toggle to preview logged-in vs logged-out view (default reflects real auth)
-  const [overrideAuth, setOverrideAuth] = useState(null)
-  const userLoggedIn = overrideAuth !== null ? overrideAuth : isAuthenticated
+  const { isAuthenticated, token } = useAuth()
+  const userLoggedIn = isAuthenticated
 
   // Independent alphabetical sorting state for each category (starting at 'asc' = A-Z)
   const [genreSort, setGenreSort] = useState('asc')
@@ -47,9 +44,10 @@ export default function HomePage() {
   useEffect(() => {
     async function fetchHomeData() {
       try {
+        const recHeaders = token ? { Authorization: `Bearer ${token}` } : {}
         const [popRes, recRes, catRes] = await Promise.all([
           fetch(`${API_BASE_URL}/games/popular`),
-          fetch(`${API_BASE_URL}/recommendations`),
+          fetch(`${API_BASE_URL}/recommendations`, { headers: recHeaders }),
           fetch(`${API_BASE_URL}/games/categories`)
         ])
 
@@ -77,7 +75,7 @@ export default function HomePage() {
     }
 
     fetchHomeData()
-  }, [])
+  }, [token])
 
   // Sorted items based on current sort direction (asc: A-Z, desc: Z-A)
   const sortedGenres = useMemo(() => {
@@ -106,23 +104,11 @@ export default function HomePage() {
 
   return (
     <div className="home-container">
-      {/* Dev toggle to preview logged-in vs logged-out view */}
-      <div className="auth-status-bar">
-        <span>Preview Mode: <strong>{userLoggedIn ? 'Logged In View' : 'Guest View'}</strong></span>
-        <button
-          type="button"
-          onClick={() => setOverrideAuth(!userLoggedIn)}
-          className="auth-toggle-btn"
-        >
-          Switch to {userLoggedIn ? 'Guest View' : 'Logged In View'}
-        </button>
-      </div>
-
       <div className="home-layout">
         {/* Left Column: Popular This Week */}
         <aside className="sidebar-popular">
           <div className="section-header sidebar-header">
-            <h2>Popular This Week</h2>
+            <h2>Popular</h2>
           </div>
 
           <div className="popular-list">
