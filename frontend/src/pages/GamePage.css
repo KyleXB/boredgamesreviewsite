@@ -337,25 +337,44 @@
 
 .game-page__tag-group {
   display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .game-page__tag-label {
-  min-width: 110px;
+  flex: 0 0 110px;
   color: #aaa;
   font-size: 0.75rem;
   text-transform: uppercase;
 }
 
+/* Single row of tags; scrolls horizontally when there are too many */
 .game-page__tag-list {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #555 transparent;
+}
+
+.game-page__tag-list::-webkit-scrollbar {
+  height: 6px;
+}
+
+.game-page__tag-list::-webkit-scrollbar-thumb {
+  background: #555;
+  border-radius: 999px;
 }
 
 .game-page__tag {
+  flex: 0 0 auto;
+  white-space: nowrap;
   padding: 4px 8px;
   border: 1px solid #777;
   border-radius: 999px;
