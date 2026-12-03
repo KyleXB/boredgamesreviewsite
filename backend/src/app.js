@@ -12,6 +12,7 @@ app.use('/api/games', require('./controllers/gameController'))
 app.use('/api/reviews', require('./controllers/reviewController'))
 app.use('/api/moderation', require('./controllers/moderationController'))
 app.use('/api/recommendations', require('./controllers/recommendationController'))
+app.use('/api/game-requests', require('./controllers/gameRequestController'))
 
 const PORT = process.env.PORT || 3001
 if (require.main === module) {
