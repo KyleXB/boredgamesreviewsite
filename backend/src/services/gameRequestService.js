@@ -13,9 +13,18 @@ const gameRequestService = {
       throw requestError(400, 'Game title must be between 2 and 120 characters.')
     }
 
-    const numericBggId = Number(bggId)
-    if (!Number.isSafeInteger(numericBggId) || numericBggId <= 0) {
-      throw requestError(400, 'A valid BoardGameGeek ID is required.')
+    const hasBggId =
+      bggId !== undefined &&
+      bggId !== null &&
+      String(bggId).trim() !== ''
+
+    const numericBggId = hasBggId ? Number(bggId) : null
+
+    if (
+      hasBggId &&
+      (!Number.isSafeInteger(numericBggId) || numericBggId <= 0)
+    ) {
+      throw requestError(400, 'Enter a valid BoardGameGeek ID.')
     }
 
     if (note != null && typeof note !== 'string') {
@@ -26,12 +35,14 @@ const gameRequestService = {
       throw requestError(400, 'The note must be 500 characters or fewer.')
     }
 
-    if (await gameRepository.findByBggId(numericBggId)) {
-      throw requestError(409, 'This game is already in the catalog.')
-    }
+    if (numericBggId !== null) {
+      if (await gameRepository.findByBggId(numericBggId)) {
+        throw requestError(409, 'This game is already in the catalog.')
+      }
 
-    if (await gameRequestRepository.findPendingByBggId(numericBggId)) {
-      throw requestError(409, 'A request for this game is already pending.')
+      if (await gameRequestRepository.findPendingByBggId(numericBggId)) {
+        throw requestError(409, 'A request for this game is already pending.')
+      }
     }
 
     return gameRequestRepository.create({
@@ -40,7 +51,7 @@ const gameRequestService = {
       bggId: numericBggId,
       note: note?.trim() || null,
     })
-  },
+  }
 }
 
 module.exports = gameRequestService

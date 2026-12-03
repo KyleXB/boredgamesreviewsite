@@ -150,7 +150,7 @@ model UserGameStatus {
 model GameRequest {
   id            String    @id @default(cuid())
   title         String
-  bggId         Int
+  bggId         Int?
   note          String?
   status        String    @default("PENDING")
   moderatorNote String?
