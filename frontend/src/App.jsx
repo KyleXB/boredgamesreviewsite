@@ -8,6 +8,7 @@ import SignupPage from './pages/SignupPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import SearchPage from './pages/SearchPage'
 import ProfilePage from './pages/ProfilePage'
+import GameRequestPage from './pages/GameRequestPage'
 import './App.css'
 
 export default function App() {
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="/forgot" element={<ForgotPasswordPage />} />
           <Route path="/search" element={<SearchPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/request-game" element={<GameRequestPage />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
