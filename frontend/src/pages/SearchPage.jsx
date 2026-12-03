@@ -268,17 +268,23 @@ export default function SearchPage() {
 
   const paramsKey = searchParams.toString()
 
+const normalizeText = (str) =>
+  String(str ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
   const results = useMemo(() => {
     if (scope.unsupported) return []
-    const needle = q.toLowerCase()
+    const needle = normalizeText(q)
 
     const filtered = games.filter(game => {
       // Exact sidebar filters
       for (const [key, value] of Object.entries(filters)) {
         if (value && !game[key].includes(value)) return false
       }
-      // Header search text, matched within the chosen scope
-      if (needle && !scope.fields(game).some(field => field.toLowerCase().includes(needle))) return false
+      // Header search text, matched within the chosen scope (accent-insensitive)
+      if (needle && !scope.fields(game).some(field => normalizeText(field).includes(needle))) return false
       return true
     })
 

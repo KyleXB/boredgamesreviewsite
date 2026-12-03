@@ -53,8 +53,14 @@ const accountService = {
       throw { status: 400, message: 'Username must be between 3 and 30 characters.' }
     }
 
-    if (password.length < 6) {
-      throw { status: 400, message: 'Password must be at least 6 characters long.' }
+    if (password.length < 8) {
+      throw { status: 400, message: 'Password must be at least 8 characters long.' }
+    }
+    if (!/\d/.test(password)) {
+      throw { status: 400, message: 'Password must contain at least 1 number.' }
+    }
+    if (!/[A-Z]/.test(password)) {
+      throw { status: 400, message: 'Password must contain at least 1 capital letter.' }
     }
 
     // Check uniqueness

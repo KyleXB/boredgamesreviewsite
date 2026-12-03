@@ -6,12 +6,13 @@ import './Header.css'
 const CATEGORY_VALUES = ['all', 'board-games', 'expansions', 'publishers', 'genres', 'mechanics', 'themes', 'users']
 
 export default function Header() {
+  const { user, isAuthenticated, logout } = useAuth()
   const [category, setCategory] = useState('all')
   const [query, setQuery] = useState('')
   const navigate = useNavigate()
   const location = useLocation()
   const [searchParams] = useSearchParams()
-  const { user, isAuthenticated, logout } = useAuth()
+  
 
   // On the search page, show the current search in the bar
   // (e.g. after following a link from the home page, or pressing Back)
@@ -70,31 +71,43 @@ export default function Header() {
         />
       </form>
 
-      {/* Right: who is logged in, or Register / Login */}
-      {isAuthenticated ? (
-        <div className="header-auth user-profile-menu">
-          <span className="username-badge">{user?.username}</span>
-          {user?.role && user.role !== 'USER' && (
-            <span className="role-tag">{user.role.toLowerCase()}</span>
-          )}
-          <button
-            type="button"
-            className="auth-btn auth-logout"
-            onClick={() => { logout(); navigate('/') }}
-          >
-            Log out
-          </button>
-        </div>
-      ) : (
-        <div className="header-auth">
-          <Link to="/register" className="auth-btn auth-register">
-            Register
-          </Link>
-          <Link to="/login" state={{ from: location.pathname + location.search }} className="auth-btn auth-login">
-            Login
-          </Link>
-        </div>
-      )}
+      {/* Right Auth Links / User Menu */}
+      <div className="header-auth">
+        {isAuthenticated && user ? (
+            <div className="user-profile-menu">
+              <button
+                type="button"
+                onClick={() => {
+                  logout()
+                  navigate('/')
+                }}
+                className="auth-btn auth-logout"
+              >
+                Logout
+              </button>
+              <Link
+                to="/profile"
+                className="username-badge"
+                style={{ textDecoration: 'none' }}
+                title={`View profile (${user.email})`}
+              >
+                {user.username}
+                {user.role && user.role !== 'USER' && (
+                  <span className="role-tag">{user.role}</span>
+                )}
+              </Link>
+            </div>
+            ) : (
+            <>
+              <Link to="/register" className="auth-btn auth-register">
+                Register
+              </Link>
+              <Link to="/login" className="auth-btn auth-login">
+                Login
+              </Link>
+            </>
+        )}
+          </div>
     </header>
   )
 }

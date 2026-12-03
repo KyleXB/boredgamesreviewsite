@@ -4,6 +4,7 @@
   box-sizing: border-box;
   margin: 0;
   display: flex;
+  flex-direction: row;
   align-items: flex-start;
   gap: 72px;
   overflow-x: clip;
@@ -11,11 +12,15 @@
 }
 
 .game-page__media {
+  position: sticky;
+  top: 32px;
+  align-self: flex-start;
   display: flex;
   flex: 0 0 350px;
   flex-direction: column;
   align-items: center;
   margin-left: 48px;
+  margin-top: 16px;
 }
 
 .game-page__details {
@@ -24,12 +29,14 @@
 }
 
 .game-page__title {
-  font-size: 4rem;
-  text-transform: capitalize;
+  min-width: 0;
+  font-size: 3rem;
+  line-height: 1.1;
 }
 
 .game-page__title-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 12px;
 }
@@ -37,22 +44,32 @@
 .game-page__year {
   font-size: 1.6rem;
   color: #c8c8c88e;
+  white-space: nowrap;
+}
+
+.game-page__year,
+.game-page__global-rating {
+  flex: 0 0 auto;
+}
+
+.game-page__heading {
+  display: flex;
+  flex: 1 1 500px;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
 }
 
 .game-image {
-  position: relative;
   width: 350px;
-  aspect-ratio: 3 / 4;
   flex: 0 0 auto;
 }
 
 .game-image__card {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
   box-sizing: border-box;
-  object-fit: cover;
   border: 1px solid #aaa;
   background: #111;
 }
@@ -64,10 +81,11 @@
   gap: 16px;
 }
 
-.game-gallery__controls {
-  display: flex;
-  align-items: center;
-  gap: 20px;
+.game-image__placeholder {
+  display: grid;
+  place-items: center;
+  color: #aaa;
+  min-height: 466px;
 }
 
 .game-page__facts {
@@ -105,6 +123,7 @@
 .game-page__about p {
   line-height: 1.6;
   font-size: 0.9rem;
+  white-space: pre-line;
 }
 
 .game-ratings {
@@ -131,19 +150,50 @@
   gap: 8px;
 }
 
-.game-stars > span {
-  color: #f5c542;
-  letter-spacing: 2px;
-}
-
 .game-stars strong {
   font-size: 0.9rem;
 }
 
-.game-page__review-button {
+.game-page__review-button-wrap {
+  position: relative;
+  display: inline-flex;
   margin-top: 20px;
+}
+
+.game-page__review-button {
   padding: 10px 16px;
   cursor: pointer;
+}
+
+.game-page__review-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.game-page__review-tooltip {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  padding: 8px 10px;
+  border: 1px solid #777;
+  border-radius: 4px;
+  background: #222;
+  color: #fff;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.game-page__review-button-wrap:hover .game-page__review-tooltip,
+.game-page__review-button-wrap:focus-visible .game-page__review-tooltip {
+  opacity: 1;
+  visibility: visible;
 }
 
 .game-page__expansions {
@@ -164,19 +214,36 @@
 }
 
 .game-page__expansion-card {
-  display: grid;
-  place-items: center;
+  display: flex;
   flex: 0 0 200px;
-  aspect-ratio: 3 / 4;
-  padding: 16px;
-  box-sizing: border-box;
-  border: 1px solid #777;
+  flex-direction: column;
   color: inherit;
   text-align: center;
   text-decoration: none;
 }
 
-.game-page__expansion-card:hover {
+.game-page__expansion-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+  object-fit: contain;
+}
+
+.game-page__expansion-image--placeholder {
+  display: grid;
+  place-items: center;
+  color: #aaa;
+}
+
+.game-page__expansion-title {
+  margin-top: 10px;
+  line-height: 1.35;
+}
+
+.game-page__expansion-card:hover .game-page__expansion-image {
   border-color: currentColor;
 }
 
@@ -221,4 +288,406 @@
 .game-page__global-rating-count {
   font-size: 0.65rem;
   color: #aaa;
+}
+
+.game-page__tags {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.game-page__tag-group {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.game-page__tag-label {
+  min-width: 110px;
+  color: #aaa;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.game-page__tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.game-page__tag {
+  padding: 4px 8px;
+  border: 1px solid #777;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.game-page__tag:hover {
+  border-color: currentColor;
+}
+
+.review-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 55%);
+  backdrop-filter: blur(4px);
+}
+
+.review-modal {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+  width: min(760px, 100%);
+  min-height: 420px;
+  padding: 32px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-h);
+  overscroll-behavior: contain;
+}
+
+.review-modal__close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 2rem;
+  cursor: pointer;
+}
+
+.review-modal__game {
+  width: 100%;
+  max-width: 280px;
+  justify-self: center;
+  text-align: center;
+}
+
+.review-modal__game-image {
+  display: block;
+  width: 100%;
+  max-height: 380px;
+  height: auto;
+  object-fit: contain;
+  border: 1px solid var(--border);
+}
+
+.review-modal__image-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.review-modal__game h2 {
+  margin: 20px 0 8px;
+}
+
+.review-modal__game p {
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.review-modal__rating {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.review-modal__stars {
+  display: flex;
+  gap: 6px;
+}
+
+.review-modal__star {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  font-size: 44px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-text-stroke: 1px #888;
+}
+
+.review-modal__star-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  color: #f5c542;
+  white-space: nowrap;
+  pointer-events: none;
+  -webkit-text-stroke: 0;
+}
+
+.review-modal__star:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.review-modal__rating-value {
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 600px) {
+  .review-modal {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    min-height: 0;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+  }
+
+  .review-modal__game-image {
+    max-height: 220px;
+    width: auto;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+}
+
+.review-modal__form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+  width: 100%;
+  text-align: center;
+}
+
+
+
+.review-modal__review {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.review-modal__review textarea {
+  width: 100%;
+  height: 180px;
+  padding: 14px;
+  box-sizing: border-box;
+  resize: none;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
+}
+
+.review-modal__actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.review-modal__save {
+  align-self: center;
+  min-width: 150px;
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.review-modal__save:hover {
+  border-color: currentColor;
+}
+
+.review-modal__delete {
+  min-width: 150px;
+  padding: 10px 20px;
+  border: 1px solid #e05a5a;
+  border-radius: 6px;
+  background: transparent;
+  color: #e05a5a;
+  cursor: pointer;
+}
+
+.review-modal__delete:hover {
+  border-color: #ff7777;
+  color: #ff7777;
+}
+
+.review-modal__delete:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.rating-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  line-height: 1;
+}
+
+.rating-stars__star {
+  position: relative;
+  display: inline-block;
+}
+
+.rating-stars__empty {
+  color: transparent;
+  -webkit-text-stroke: 1px #888;
+}
+
+.rating-stars__fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  color: #f5c542;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.game-page__reviews {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px solid #777;
+}
+
+.game-page__reviews h2 {
+  margin: 0 0 24px;
+}
+
+.game-page__review-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.game-page__review {
+  padding: 20px 0;
+  border-bottom: 1px solid #444;
+}
+
+.game-page__review-header,
+.game-page__review-author,
+.game-page__review-rating {
+  display: flex;
+  align-items: center;
+}
+
+.game-page__review-header {
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 12px;
+}
+
+.game-page__review-author {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.game-page__review-rating {
+  gap: 8px;
+}
+
+.game-page__review-rating .rating-stars {
+  font-size: 1rem;
+}
+
+.game-page__review-header time,
+.game-page__review-no-text,
+.game-page__no-reviews {
+  color: #aaa;
+  font-size: 0.85rem;
+}
+
+.game-page__review p {
+  margin: 0;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.game-page__review p.game-page__review-no-text {
+  font-style: italic;
+}
+
+@media (max-width: 600px) {
+  .game-page__review-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+.game-page__reviews-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.game-page__reviews-heading h2 {
+  margin: 0;
+}
+
+.game-page__review-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #aaa;
+  font-size: 0.85rem;
+}
+
+.game-page__review-sort select {
+  padding: 6px 10px;
+  border: 1px solid #777;
+  border-radius: 4px;
+  background: #131313;
+  color: inherit;
+  font: inherit;
+}
+
+.game-page__review-pagination {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.game-page__review-page {
+  min-width: 36px;
+  padding: 8px 12px;
+  border: 1px solid #777;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.game-page__review-page[aria-current="page"] {
+  border-color: currentColor;
+  background: #292929;
+  font-weight: 700;
+}
+
+.game-page__review-page:disabled {
+  opacity: 0.45;
+  cursor: default;
 }

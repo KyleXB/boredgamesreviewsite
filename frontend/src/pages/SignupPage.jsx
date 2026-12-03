@@ -3,8 +3,10 @@ import { useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import './AuthPages.css'
 
-const MIN_PASSWORD_LENGTH = 6
+const MIN_PASSWORD_LENGTH = 8
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+const PASSWORD_GUIDELINES =
+  'Password requirements:\n• At least 8 characters\n• At least 1 number\n• At least 1 capital letter'
 
 export default function SignupPage() {
   const navigate = useNavigate()
@@ -39,6 +41,10 @@ export default function SignupPage() {
     if (trimmedUsername.length < 3) return fail('username', 'Username must be at least 3 characters.')
     if (password.length < MIN_PASSWORD_LENGTH)
       return fail('password', `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`)
+    if (!/\d/.test(password))
+      return fail('password', 'Password must contain at least 1 number.')
+    if (!/[A-Z]/.test(password))
+      return fail('password', 'Password must contain at least 1 capital letter.')
     if (!confirm) return fail('confirm', 'Please repeat your password.')
     if (password !== confirm) return fail('confirm', 'The passwords do not match.')
 
@@ -84,7 +90,16 @@ export default function SignupPage() {
         </div>
 
         <div className="auth-field">
-          <label htmlFor="password">Password</label>
+          <div className="auth-label-row">
+            <label htmlFor="password">Password</label>
+            <span
+              className="info-bubble"
+              title={PASSWORD_GUIDELINES}
+              aria-label={PASSWORD_GUIDELINES}
+            >
+              ?
+            </span>
+          </div>
           <input
             type="password"
             id="password"
