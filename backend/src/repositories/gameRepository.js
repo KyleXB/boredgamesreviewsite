@@ -234,7 +234,7 @@ const gameRepository = {
         OR: orConditions
       },
       take,
-      orderBy: { averageRating: 'desc' },
+      orderBy: { reviews: { _count: 'desc' } },
       include: {
         genres: true,
         mechanics: true,
