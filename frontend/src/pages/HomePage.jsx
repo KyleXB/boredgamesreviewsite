@@ -108,7 +108,7 @@ export default function HomePage() {
         {/* Left Column: Popular This Week */}
         <aside className="sidebar-popular">
           <div className="section-header sidebar-header">
-            <h2>Popular This Week</h2>
+            <h2>Popular</h2>
           </div>
 
           <div className="popular-list">
