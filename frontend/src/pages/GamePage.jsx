@@ -543,10 +543,33 @@ export default function GamePage() {
         </section>
 
         <section className="game-page__expansions">
-          <h2>Expansions</h2>
+          <h2>{game.isExpansion ? 'Base Game' : 'Expansions'}</h2>
 
           <div className="game-page__expansion-list">
-            {game.expansions?.length ? (
+            {game.isExpansion ? (
+              game.baseGame ? (
+                <Link
+                  to={`/game/${game.baseGame.id}`}
+                  className="game-page__expansion-card"
+                >
+                  {game.baseGame.image || game.baseGame.thumbnail ? (
+                    <img
+                      className="game-page__expansion-image"
+                      src={game.baseGame.image || game.baseGame.thumbnail}
+                      alt={game.baseGame.title}
+                    />
+                  ) : (
+                    <span className="game-page__expansion-image game-page__expansion-image--placeholder">
+                      No image
+                    </span>
+                  )}
+
+                  <span className="game-page__expansion-title">{game.baseGame.title}</span>
+                </Link>
+              ) : (
+                <p>Base game not listed.</p>
+              )
+            ) : game.expansions?.length ? (
               game.expansions.map((expansion) => (
                 <Link
                   key={expansion.id}

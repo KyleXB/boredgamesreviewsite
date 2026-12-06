@@ -112,6 +112,9 @@ const gameService = {
       title: decodeHtml(game.title),
       description: decodeHtml(game.description),
       publisher: decodeHtml(game.publisher),
+      baseGame: game.baseGame
+        ? { ...game.baseGame, title: decodeHtml(game.baseGame.title) }
+        : null,
       expansions: game.expansions.map((expansion) => ({
         ...expansion,
         title: decodeHtml(expansion.title),
