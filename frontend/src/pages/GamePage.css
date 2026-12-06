@@ -6,8 +6,7 @@
   display: flex;
   flex-direction: row;
   align-items: flex-start;
-  gap: 72px;
-  overflow-x: clip;
+  gap: 32px;
   text-align: left;
 }
 
@@ -19,17 +18,21 @@
   flex: 0 0 350px;
   flex-direction: column;
   align-items: center;
-  margin-left: 48px;
+  margin-left: 16px;
   margin-top: 16px;
 }
 
 .game-page__details {
-  flex: 1 0 1000px;
-  min-width: 1000px;
+  flex: 1 0 0;
+  min-width: 300px;
 }
 
 .game-page__title {
-  min-width: 0;
+  flex: 0 1 auto;
+  min-width: min-content;
+  max-width: 100%;
+  overflow-wrap: normal;
+  word-break: normal;
   font-size: 3rem;
   line-height: 1.1;
 }
@@ -37,7 +40,7 @@
 .game-page__title-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: last baseline;
   gap: 12px;
 }
 
@@ -54,10 +57,10 @@
 
 .game-page__heading {
   display: flex;
-  flex: 1 1 500px;
-  align-items: baseline;
+  flex: 1 1 max-content;
+  align-items:last baseline;
   gap: 12px;
-  min-width: 0;
+  max-width: 100%;
 }
 
 .game-image {
@@ -130,7 +133,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 20px;
+  gap: 40px;
   margin-top: 24px;
 }
 
@@ -193,9 +196,8 @@
 }
 
 .game-page__review-button-wrap {
-  position: relative;
-  display: inline-flex;
-  margin-top: 20px;
+  align-self: center;
+  margin-top: 10px;
 }
 
 .game-page__review-button {
@@ -747,4 +749,36 @@
 .game-page__review-page:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+@media (max-width: 760px) {
+  .game-page {
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .game-page__media {
+    position: static;
+    align-self: center;
+    width: min(350px, 100%);
+    flex: 0 1 auto;
+  }
+
+  .game-page__details {
+    width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .game-page__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .game-ratings {
+    flex-wrap: wrap;
+  }
+
+  .game-ratings__left {
+    width: auto;
+    max-width: 100%;
+  }
 }
