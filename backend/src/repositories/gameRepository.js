@@ -15,6 +15,9 @@ const gameRepository = {
         baseGame: {
           select: { id: true, title: true }
         },
+        reviews: {
+          select: { rating: true }
+        },
         _count: {
           select: { reviews: true }
         }

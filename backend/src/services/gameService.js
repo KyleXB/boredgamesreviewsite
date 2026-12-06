@@ -83,12 +83,20 @@ const gameService = {
   // Get all games with pagination
   async getAllGames(options) {
     const games = await gameRepository.findAll(options)
-    return games.map((g) => ({
-      ...g,
-      title: decodeHtml(g.title),
-      publisher: decodeHtml(g.publisher),
-      baseGame: g.baseGame ? { ...g.baseGame, title: decodeHtml(g.baseGame.title) } : null
-    }))
+    return games.map((g) => {
+      const reviewCount = g.reviews ? g.reviews.length : 0
+      const rating =
+        reviewCount > 0
+          ? (g.reviews.reduce((acc, r) => acc + r.rating, 0) / reviewCount).toFixed(1)
+          : '0.0'
+      return {
+        ...g,
+        title: decodeHtml(g.title),
+        publisher: decodeHtml(g.publisher),
+        baseGame: g.baseGame ? { ...g.baseGame, title: decodeHtml(g.baseGame.title) } : null,
+        rating
+      }
+    })
   },
 
   // Get specific game details by ID (FR-02)
