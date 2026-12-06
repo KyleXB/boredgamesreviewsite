@@ -92,12 +92,21 @@ export default function SignupPage() {
         <div className="auth-field">
           <div className="auth-label-row">
             <label htmlFor="password">Password</label>
-            <span
-              className="info-bubble"
-              title={PASSWORD_GUIDELINES}
-              aria-label={PASSWORD_GUIDELINES}
-            >
-              ?
+            <span className="info-bubble-wrap">
+              <button
+                type="button"
+                className="info-bubble"
+                aria-label="Password requirements"
+                aria-describedby="password-guidelines-tooltip"
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') e.currentTarget.blur()
+                }}
+              >
+                ?
+              </button>
+              <span id="password-guidelines-tooltip" role="tooltip" className="info-tooltip">
+                {PASSWORD_GUIDELINES}
+              </span>
             </span>
           </div>
           <input

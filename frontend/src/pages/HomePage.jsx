@@ -167,11 +167,21 @@ export default function HomePage() {
             <div className="section-header rec-header">
               <div className="header-title-with-info">
                 <h2>Your Board Game Recommendations</h2>
-                <span
-                  className="info-bubble"
-                  title="Recommendations are based on games you've reviewed positively and games you have a status assigned to on your profile. If you don't have any reviews or games with an assigned status, make some!"
-                >
-                  ?
+                <span className="info-bubble-wrap">
+                  <button
+                    type="button"
+                    className="info-bubble"
+                    aria-label="About recommendations"
+                    aria-describedby="rec-info-tooltip"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') e.currentTarget.blur()
+                    }}
+                  >
+                    ?
+                  </button>
+                  <span id="rec-info-tooltip" role="tooltip" className="info-tooltip">
+                    Recommendations are based on games you&apos;ve reviewed positively and games you have a status assigned to on your profile. If you don&apos;t have any reviews or games with an assigned status, make some!
+                  </span>
                 </span>
               </div>
               {userLoggedIn && (
