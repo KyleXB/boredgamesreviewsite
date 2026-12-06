@@ -12,6 +12,9 @@ const gameRepository = {
         genres: true,
         mechanics: true,
         themes: true,
+        baseGame: {
+          select: { id: true, title: true }
+        },
         _count: {
           select: { reviews: true }
         }

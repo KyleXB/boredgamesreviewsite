@@ -82,7 +82,13 @@ function decodeHtml(value) {
 const gameService = {
   // Get all games with pagination
   async getAllGames(options) {
-    return await gameRepository.findAll(options)
+    const games = await gameRepository.findAll(options)
+    return games.map((g) => ({
+      ...g,
+      title: decodeHtml(g.title),
+      publisher: decodeHtml(g.publisher),
+      baseGame: g.baseGame ? { ...g.baseGame, title: decodeHtml(g.baseGame.title) } : null
+    }))
   },
 
   // Get specific game details by ID (FR-02)

@@ -5,6 +5,17 @@ import './Header.css'
 
 const CATEGORY_VALUES = ['all', 'board-games', 'expansions', 'publishers', 'genres', 'mechanics', 'themes', 'users']
 
+const CATEGORY_PLACEHOLDERS = {
+  'all': 'Search for Board Games...',
+  'board-games': 'Search for Board Games...',
+  'expansions': 'Search for Expansions...',
+  'publishers': 'Search for Publishers...',
+  'genres': 'Search for Genres...',
+  'mechanics': 'Search for Mechanics...',
+  'themes': 'Search for Themes...',
+  'users': 'Search for Users...'
+}
+
 export default function Header() {
   const { user, isAuthenticated, logout } = useAuth()
   const [category, setCategory] = useState('all')
@@ -93,7 +104,7 @@ export default function Header() {
         <input
           type="text"
           className="search-input"
-          placeholder="Search for Board Games..."
+          placeholder={CATEGORY_PLACEHOLDERS[category] || 'Search for Board Games...'}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           aria-label="Search input"
