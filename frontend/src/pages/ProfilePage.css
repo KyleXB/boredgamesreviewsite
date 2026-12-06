@@ -1,5 +1,6 @@
 .profile-page {
-  max-width: 1200px;
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
   padding: 28px 24px 60px;
   color: #f2f2f2;
@@ -12,7 +13,7 @@
 
 .profile-layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
   align-items: stretch;
 }
@@ -20,10 +21,12 @@
 .profile-left {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .profile-right {
   display: flex;
+  min-width: 0;
 }
 
 .profile-reviews-panel {
@@ -37,9 +40,12 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 
 .profile-review-card {
+  box-sizing: border-box;
+  min-width: 0;
   padding: 12px 14px;
   background: #11151c;
   border: 1px solid #262d3d;
@@ -51,9 +57,16 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-width: 0;
 }
 
 .profile-review-game {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 600;
   font-size: 14px;
   color: #f8fafc;
@@ -68,7 +81,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-shrink: 0;
+  flex: 0 0 auto;
 }
 
 .profile-review-score {
@@ -78,7 +91,11 @@
 }
 
 .profile-review-content {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
   margin: 8px 0 0;
+  overflow-wrap: anywhere;
   font-size: 13px;
   line-height: 1.45;
   color: #cbd5e1;
@@ -108,6 +125,7 @@
 }
 
 .profile-section {
+  min-width: 0;
   background: #181c24;
   border: 1px solid #2a3140;
   border-radius: 8px;
@@ -193,17 +211,21 @@
 
 .status-game-info {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   min-width: 0;
+  overflow: hidden;
 }
 
 .status-game-title {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 600;
   font-size: 14px;
   color: #f8fafc;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .status-game-year {
@@ -337,4 +359,33 @@
 .delete-confirm-actions {
   display: flex;
   gap: 10px;
+}
+
+.profile-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.profile-pagination__button {
+  min-width: 36px;
+  padding: 8px 12px;
+  border: 1px solid #777;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.profile-pagination__button[aria-current='page'] {
+  border-color: currentColor;
+  background: #292929;
+  font-weight: 700;
+}
+
+.profile-pagination__button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }

@@ -13,12 +13,47 @@ const STATUS_TABS = [
   { key: 'OWNED', label: 'Owned' }
 ]
 
-const STATUS_OPTIONS = [
-  { value: 'WISHLIST', label: 'Interested' },
-  { value: 'PLAYED', label: 'Played' },
-  { value: 'OWNED', label: 'Owned' },
-  { value: 'VIEWED', label: 'Viewed' }
-]
+const GAMES_PER_PAGE = 5
+const RATINGS_PER_PAGE = 5
+
+function ProfilePagination({ currentPage, pageCount, onPageChange, label }) {
+  if (pageCount <= 1) return null
+
+  return (
+    <nav className="profile-pagination" aria-label={`${label} pages`}>
+      <button
+        type="button"
+        className="profile-pagination__button"
+        onClick={() => onPageChange(currentPage - 1)}
+        disabled={currentPage === 1}
+      >
+        Previous
+      </button>
+
+      {Array.from({ length: pageCount }, (_, index) => index + 1).map((page) => (
+        <button
+          key={page}
+          type="button"
+          className="profile-pagination__button"
+          aria-current={currentPage === page ? 'page' : undefined}
+          onClick={() => onPageChange(page)}
+        >
+          {page}
+        </button>
+      ))}
+
+      <button
+        type="button"
+        className="profile-pagination__button"
+        onClick={() => onPageChange(currentPage + 1)}
+        disabled={currentPage === pageCount}
+      >
+        Next
+      </button>
+    </nav>
+  )
+}
+
 
 export default function ProfilePage() {
   const { user, token, isAuthenticated, logout } = useAuth()
@@ -36,6 +71,9 @@ export default function ProfilePage() {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
+
+  const [currentGamePage, setCurrentGamePage] = useState(1)
+  const [currentRatingPage, setCurrentRatingPage] = useState(1)
 
   useEffect(() => {
     if (!isAuthenticated || !token) {
@@ -77,24 +115,6 @@ export default function ProfilePage() {
 
     fetchProfileData()
   }, [isAuthenticated, token])
-
-  const handleStatusChange = async (gameId, newStatus) => {
-    try {
-      const res = await fetch(`${API_BASE_URL}/accounts/me/statuses/${gameId}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({ status: newStatus })
-      })
-      const updated = await res.json()
-      if (!res.ok) throw new Error(updated.error || 'Failed to update status.')
-      setStatuses((prev) => prev.map((item) => (item.gameId === gameId ? updated : item)))
-    } catch (err) {
-      setStatusError(err.message)
-    }
-  }
 
   const handleToggleStatus = async (gameId, status) => {
     if (status === 'PLAYED' && reviewedGameIds.has(gameId)) return
@@ -190,6 +210,20 @@ export default function ProfilePage() {
     activeTab === 'ALL'
       ? uniqueAllGames
       : statuses.filter((item) => item.status === activeTab)
+  
+  const gamePageCount = Math.ceil(filteredStatuses.length / GAMES_PER_PAGE)
+  const safeGamePage = Math.min(currentGamePage, gamePageCount || 1)
+  const paginatedStatuses = filteredStatuses.slice(
+    (safeGamePage - 1) * GAMES_PER_PAGE,
+    safeGamePage * GAMES_PER_PAGE
+  )
+
+  const ratingPageCount = Math.ceil(reviews.length / RATINGS_PER_PAGE)
+  const safeRatingPage = Math.min(currentRatingPage, ratingPageCount || 1)
+  const paginatedReviews = reviews.slice(
+    (safeRatingPage - 1) * RATINGS_PER_PAGE,
+    safeRatingPage * RATINGS_PER_PAGE
+  )
 
   return (
     <main className="profile-page">
@@ -219,7 +253,10 @@ export default function ProfilePage() {
                     role="tab"
                     aria-selected={activeTab === tab.key}
                     className={`status-tab ${activeTab === tab.key ? 'active' : ''}`}
-                    onClick={() => setActiveTab(tab.key)}
+                    onClick={() => {
+                      setActiveTab(tab.key)
+                      setCurrentGamePage(1)
+                    }}
                   >
                     {tab.label} ({count})
                   </button>
@@ -234,74 +271,82 @@ export default function ProfilePage() {
             ) : filteredStatuses.length === 0 ? (
               <p className="profile-muted">No games in this category yet.</p>
             ) : (
-              <div className="status-game-list">
-                {filteredStatuses.map((item) => (
-                  <div key={`${item.gameId}-${item.status}`} className="status-game-card">
-                    <Link to={`/game/${item.gameId}`} className="status-game-link">
-                      {(item.game?.thumbnail || item.game?.image) && (
-                        <img
-                          src={item.game.thumbnail || item.game.image}
-                          alt={item.game.title}
-                          className="status-game-thumb"
-                        />
-                      )}
-                      <div className="status-game-info">
-                        <span className="status-game-title">{item.game?.title || 'Unknown Game'}</span>
-                        {item.game?.yearPublished && (
-                          <span className="status-game-year">{item.game.yearPublished}</span>
+              <>
+                <div className="status-game-list">
+                  {paginatedStatuses.map((item) => (
+                    <div key={`${item.gameId}-${item.status}`} className="status-game-card">
+                      <Link to={`/game/${item.gameId}`} className="status-game-link">
+                        {(item.game?.thumbnail || item.game?.image) && (
+                          <img
+                            src={item.game.thumbnail || item.game.image}
+                            alt={item.game.title}
+                            className="status-game-thumb"
+                          />
+                        )}
+                        <div className="status-game-info">
+                          <span className="status-game-title">{item.game?.title || 'Unknown Game'}</span>
+                          {item.game?.yearPublished && (
+                            <span className="status-game-year">{item.game.yearPublished}</span>
+                          )}
+                        </div>
+                      </Link>
+
+                      <div className="status-game-actions">
+                        {activeTab === 'ALL' ? (
+                          <div className="status-ipo-group" role="group" aria-label={`Statuses for ${item.game?.title}`}>
+                            {[
+                              { key: 'WISHLIST', short: 'I', label: 'Interested' },
+                              { key: 'PLAYED', short: 'P', label: 'Played' },
+                              { key: 'OWNED', short: 'O', label: 'Owned' }
+                            ].map(({ key, short, label }) => {
+                              const isReviewed = reviewedGameIds.has(item.gameId)
+                              const isPlayedLocked = key === 'PLAYED' && isReviewed
+                              const isActive =
+                                statuses.some((s) => s.gameId === item.gameId && s.status === key) ||
+                                (key === 'PLAYED' && isReviewed)
+
+                              return (
+                                <button
+                                  key={key}
+                                  type="button"
+                                  className={`status-ipo-btn ${isActive ? 'active' : ''} ${isPlayedLocked ? 'locked' : ''}`}
+                                  disabled={isPlayedLocked}
+                                  aria-pressed={isActive}
+                                  title={
+                                    isPlayedLocked
+                                      ? 'Delete your review before removing from Played.'
+                                      : label
+                                  }
+                                  onClick={() => handleToggleStatus(item.gameId, key)}
+                                >
+                                  {short}
+                                </button>
+                              )
+                            })}
+                          </div>
+                        ) : (
+                          !item.isFromReview && !(item.status === 'PLAYED' && reviewedGameIds.has(item.gameId)) && (
+                            <button
+                              type="button"
+                              className="status-remove-btn"
+                              onClick={() => handleRemoveStatus(item.gameId, item.status)}
+                              title="Remove from this list"
+                            >
+                              Remove
+                            </button>
+                          )
                         )}
                       </div>
-                    </Link>
-
-                    <div className="status-game-actions">
-                      {activeTab === 'ALL' ? (
-                        <div className="status-ipo-group" role="group" aria-label={`Statuses for ${item.game?.title}`}>
-                          {[
-                            { key: 'WISHLIST', short: 'I', label: 'Interested' },
-                            { key: 'PLAYED', short: 'P', label: 'Played' },
-                            { key: 'OWNED', short: 'O', label: 'Owned' }
-                          ].map(({ key, short, label }) => {
-                            const isReviewed = reviewedGameIds.has(item.gameId)
-                            const isPlayedLocked = key === 'PLAYED' && isReviewed
-                            const isActive =
-                              statuses.some((s) => s.gameId === item.gameId && s.status === key) ||
-                              (key === 'PLAYED' && isReviewed)
-
-                            return (
-                              <button
-                                key={key}
-                                type="button"
-                                className={`status-ipo-btn ${isActive ? 'active' : ''} ${isPlayedLocked ? 'locked' : ''}`}
-                                disabled={isPlayedLocked}
-                                aria-pressed={isActive}
-                                title={
-                                  isPlayedLocked
-                                    ? 'Delete your review before removing from Played.'
-                                    : label
-                                }
-                                onClick={() => handleToggleStatus(item.gameId, key)}
-                              >
-                                {short}
-                              </button>
-                            )
-                          })}
-                        </div>
-                      ) : (
-                        !item.isFromReview && !(item.status === 'PLAYED' && reviewedGameIds.has(item.gameId)) && (
-                          <button
-                            type="button"
-                            className="status-remove-btn"
-                            onClick={() => handleRemoveStatus(item.gameId, item.status)}
-                            title="Remove from this list"
-                          >
-                            Remove
-                          </button>
-                        )
-                      )}
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+                <ProfilePagination
+                  currentPage={safeGamePage}
+                  pageCount={gamePageCount}
+                  onPageChange={setCurrentGamePage}
+                  label="My games"
+                />
+              </>
             )}
           </section>
 
@@ -362,24 +407,32 @@ export default function ProfilePage() {
             ) : reviews.length === 0 ? (
               <p className="profile-muted">You haven&apos;t rated or reviewed any games yet.</p>
             ) : (
-              <div className="profile-reviews-list">
-                {reviews.map((review) => (
-                  <div key={review.id} className="profile-review-card">
-                    <div className="profile-review-header">
-                      <Link to={`/game/${review.gameId}#reviews`} className="profile-review-game">
-                        {review.game?.title || 'Unknown Game'}
-                      </Link>
-                      <div className="profile-review-rating">
-                        <StarRating rating={review.rating} />
-                        <span className="profile-review-score">{Number(review.rating).toFixed(1)}</span>
+              <>
+                <div className="profile-reviews-list">
+                  {paginatedReviews.map((review) => (
+                    <div key={review.id} className="profile-review-card">
+                      <div className="profile-review-header">
+                        <Link to={`/game/${review.gameId}#reviews`} className="profile-review-game">
+                          {review.game?.title || 'Unknown Game'}
+                        </Link>
+                        <div className="profile-review-rating">
+                          <StarRating rating={review.rating} />
+                          <span className="profile-review-score">{Number(review.rating).toFixed(1)}</span>
+                        </div>
                       </div>
+                      {review.content && (
+                        <p className="profile-review-content">{review.content}</p>
+                      )}
                     </div>
-                    {review.content && (
-                      <p className="profile-review-content">{review.content}</p>
-                    )}
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+                <ProfilePagination
+                  currentPage={safeRatingPage}
+                  pageCount={ratingPageCount}
+                  onPageChange={setCurrentRatingPage}
+                  label="My ratings"
+                />
+              </>
             )}
           </section>
         </aside>
