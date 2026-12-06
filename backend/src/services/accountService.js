@@ -213,6 +213,13 @@ const accountService = {
    */
   async getUserReviews(userId) {
     return await accountRepository.getUserReviews(userId)
+  },
+
+  /**
+   * Search users by username
+   */
+  async searchUsers(query = '') {
+    return await accountRepository.searchUsers(query)
   }
 }
 

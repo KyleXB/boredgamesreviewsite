@@ -144,6 +144,33 @@ const accountRepository = {
       },
       orderBy: { updatedAt: 'desc' }
     })
+  },
+
+  // Search public user profiles by username (accent-insensitive)
+  async searchUsers(query = '') {
+    const normalize = (str) =>
+      String(str ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+
+    const needle = normalize(query.trim())
+    const users = await prisma.user.findMany({
+      where: { isBanned: false },
+      select: {
+        id: true,
+        username: true,
+        role: true,
+        createdAt: true,
+        _count: {
+          select: { reviews: true, gameStatuses: true }
+        }
+      },
+      orderBy: { username: 'asc' }
+    })
+
+    if (!needle) return users.slice(0, 50)
+    return users.filter((u) => normalize(u.username).includes(needle)).slice(0, 50)
   }
 }
 

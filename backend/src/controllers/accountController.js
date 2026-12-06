@@ -119,4 +119,18 @@ router.get('/me/reviews', authenticateToken, async (req, res) => {
   }
 })
 
+/**
+ * GET /api/accounts/search?q=...
+ * Search public user profiles by username
+ */
+router.get('/search', async (req, res) => {
+  try {
+    const users = await accountService.searchUsers(req.query.q || '')
+    res.status(200).json({ users })
+  } catch (err) {
+    const status = err.status || 500
+    res.status(status).json({ error: err.message || 'Could not search users.' })
+  }
+})
+
 module.exports = router
