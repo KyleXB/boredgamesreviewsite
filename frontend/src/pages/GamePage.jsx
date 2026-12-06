@@ -519,7 +519,7 @@ export default function GamePage() {
 
         <section className="game-page__tags" aria-label="Game categories and tags">
           {[
-            { label: 'Categories', category: 'genres', items: game.genres },
+            { label: 'Genres', category: 'genres', items: game.genres },
             { label: 'Mechanics', category: 'mechanics', items: game.mechanics },
           ]
             .filter(({ items }) => items?.length)
