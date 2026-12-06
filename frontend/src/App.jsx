@@ -15,18 +15,23 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         <Header />
 
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/game/:gameId" element={<GamePage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<SignupPage />} />
-          <Route path="/forgot" element={<ForgotPasswordPage />} />
-          <Route path="/search" element={<SearchPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/request-game" element={<GameRequestPage />} />
-        </Routes>
+        <div id="main-content" tabIndex={-1}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/game/:gameId" element={<GamePage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<SignupPage />} />
+            <Route path="/forgot" element={<ForgotPasswordPage />} />
+            <Route path="/search" element={<SearchPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/request-game" element={<GameRequestPage />} />
+          </Routes>
+        </div>
       </BrowserRouter>
     </AuthProvider>
   )

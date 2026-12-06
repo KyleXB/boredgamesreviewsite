@@ -168,15 +168,15 @@ export default function ProfilePage() {
 
   if (!isAuthenticated || !user) {
     return (
-      <div className="profile-page">
+      <main className="profile-page">
         <div className="profile-section">
-          <h2>Profile</h2>
+          <h1>Profile</h1>
           <p className="profile-muted">Please log in to view and manage your profile.</p>
           <Link to="/login" className="profile-btn">
             Go to Login
           </Link>
         </div>
-      </div>
+      </main>
     )
   }
 
@@ -192,7 +192,7 @@ export default function ProfilePage() {
       : statuses.filter((item) => item.status === activeTab)
 
   return (
-    <div className="profile-page">
+    <main className="profile-page">
       <div className="profile-header">
         <h1>{user.username}</h1>
         <p className="profile-muted">{user.email}</p>
@@ -384,6 +384,6 @@ export default function ProfilePage() {
           </section>
         </aside>
       </div>
-    </div>
+    </main>
   )
 }

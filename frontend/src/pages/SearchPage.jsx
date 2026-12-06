@@ -382,7 +382,7 @@ export default function SearchPage() {
   }
 
   return (
-    <div className="home-container">
+    <main className="home-container">
       <div className="home-layout">
         {/* Left Column: Filters (hidden for user search, leaving empty space) */}
         {scope.isUserSearch ? (
@@ -410,7 +410,7 @@ export default function SearchPage() {
           <div className="search-results">
             <div className="section-header search-results-header">
               <div>
-                <h2>{heading}</h2>
+                <h1 style={{ fontSize: '18px', margin: 0 }}>{heading}</h1>
                 {scope.isUserSearch ? (
                   !loadingUsers && (
                     <span className="search-meta">
@@ -566,6 +566,6 @@ export default function SearchPage() {
           </div>
         </section>
       </div>
-    </div>
+    </main>
   )
 }

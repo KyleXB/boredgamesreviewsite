@@ -103,7 +103,8 @@ export default function HomePage() {
   }, [rawThemes, themeSort])
 
   return (
-    <div className="home-container">
+    <main className="home-container">
+      <h1 className="sr-only">Bored Games — Discover and Review Board Games</h1>
       <div className="home-layout">
         {/* Left Column: Popular This Week */}
         <aside className="sidebar-popular">
@@ -334,6 +335,6 @@ export default function HomePage() {
           </div>
         </section>
       </div>
-    </div>
+    </main>
   )
 }

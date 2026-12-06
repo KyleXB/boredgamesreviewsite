@@ -42,7 +42,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="auth-page">
+    <main className="auth-page">
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
         <div className="auth-field">
           <label htmlFor="identifier">E-mail or Username</label>
@@ -81,6 +81,6 @@ export default function LoginPage() {
           <p className={`auth-message ${message.type}`} role="status">{message.text}</p>
         )}
       </form>
-    </div>
+    </main>
   )
 }
