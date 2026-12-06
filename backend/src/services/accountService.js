@@ -65,6 +65,10 @@ const accountService = {
 
     // Check uniqueness
     const existingEmail = await accountRepository.findByEmail(email)
+    if (existingEmail?.isBanned) {
+      // Banned accounts stay in the database, so their e-mail can't be reused
+      throw { status: 403, message: 'This e-mail address belongs to a banned account and cannot be used to create a new account.' }
+    }
     if (existingEmail) {
       throw { status: 409, message: 'An account with this email already exists.' }
     }
@@ -126,15 +130,16 @@ const accountService = {
       throw { status: 401, message: 'Invalid credentials.' }
     }
 
-    // Check account ban status
-    if (user.isBanned) {
-      throw { status: 403, message: 'Your account has been banned. Please contact support.' }
-    }
-
-    // Verify password hash
+    // Verify password hash first, so the ban message is only shown to the
+    // account's owner (and doesn't reveal to others that an account is banned)
     const isMatch = await bcrypt.compare(password, user.passwordHash)
     if (!isMatch) {
       throw { status: 401, message: 'Invalid credentials.' }
+    }
+
+    // Check account ban status
+    if (user.isBanned) {
+      throw { status: 403, message: 'Your account has been banned. Please contact support.' }
     }
 
     const token = this.generateToken(user)

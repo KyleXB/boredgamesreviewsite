@@ -321,6 +321,37 @@ export default function GamePage() {
     }
   }
 
+  // Moderator action: ban the author of a review (account is kept, can't log in)
+  async function handleBanAuthor(review) {
+    if (!token || !isModerator) return
+
+    const author = review.user?.username || 'this user'
+    if (
+      !window.confirm(
+        `Ban ${author}? They won't be able to log in, and their e-mail can't be used for a new account. Their reviews stay until you remove them.`
+      )
+    ) return
+
+    setModeratingId(review.id)
+    setModerationError('')
+
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/moderation/users/${encodeURIComponent(review.userId)}/ban`,
+        { method: 'POST', headers: { Authorization: `Bearer ${token}` } }
+      )
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.error || 'Could not ban this user.')
+
+      setModerationError('')
+      window.alert(data.message || `${author} has been banned.`)
+    } catch (error) {
+      setModerationError(error.message)
+    } finally {
+      setModeratingId(null)
+    }
+  }
+
   async function handleDeleteReview() {
     if (!token || !user || !hasReviewed) return
 
@@ -601,6 +632,16 @@ export default function GamePage() {
                         >
                           {moderatingId === review.id ? 'Removing…' : 'Remove review'}
                         </button>
+                        {review.userId !== user?.id && (
+                          <button
+                            type="button"
+                            className="game-page__mod-btn game-page__mod-btn--danger"
+                            onClick={() => handleBanAuthor(review)}
+                            disabled={moderatingId === review.id}
+                          >
+                            Ban {review.user?.username || 'user'}
+                          </button>
+                        )}
                       </div>
                     )}
                   </article>
@@ -675,6 +716,16 @@ export default function GamePage() {
                     >
                       {moderatingId === review.id ? 'Removing…' : 'Remove rating'}
                     </button>
+                    {review.userId !== user?.id && (
+                      <button
+                        type="button"
+                        className="game-page__mod-btn game-page__mod-btn--danger"
+                        onClick={() => handleBanAuthor(review)}
+                        disabled={moderatingId === review.id}
+                      >
+                        Ban user
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>
