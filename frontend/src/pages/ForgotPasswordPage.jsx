@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import './AuthPages.css'
 
-
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 
 // Replace this with a real request to your backend, e.g.:
@@ -53,8 +52,6 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="auth-page">
-      
-
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
         <div className="auth-field">
           <label htmlFor="email">E-mail</label>
