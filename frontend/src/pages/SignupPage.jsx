@@ -6,6 +6,8 @@ const API_BASE_URL = 'http://localhost:3001/api'
 
 const MIN_PASSWORD_LENGTH = 8
 
+const PASSWORD_GUIDELINES = 'At least 8 characters, at least one number, and at least one uppercase letter.'
+
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 
 // Creates the account in the database via the backend.
