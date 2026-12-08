@@ -26,6 +26,8 @@ const EMPTY_FORM = {
   themes: []
 }
 
+
+
 // A text box that collects several names as removable tags.
 // Press Enter or comma (or click Add) to add; suggestions come from the existing categories.
 function TagInput({ id, label, values, onChange, suggestions }) {
@@ -145,10 +147,11 @@ function BaseGamePicker({ value, onChange }) {
 }
 
 export default function AddGamePage() {
-  const auth = useAuth()
-  // Login token for the moderator-only POST /api/games route
-  const token = auth?.token ?? localStorage.getItem('token')
-
+  // Logged-in account from AuthContext; the token is sent to the
+  // moderator-only POST /api/games route
+  const { user, token } = useAuth()
+  // Only moderators and admins may use this page
+  const isModerator = Boolean(token) && ['MODERATOR', 'ADMIN'].includes(String(user?.role ?? '').toUpperCase())
   const [form, setForm] = useState(EMPTY_FORM)
   const [suggestions, setSuggestions] = useState({ genres: [], mechanics: [], themes: [] })
   const [saving, setSaving] = useState(false)
@@ -158,6 +161,7 @@ export default function AddGamePage() {
 
   // Existing category names, offered as suggestions
   useEffect(() => {
+    if (!isModerator) return
     fetch(`${API_BASE_URL}/games/categories`)
       .then(res => (res.ok ? res.json() : null))
       .then(data => {
@@ -166,7 +170,7 @@ export default function AddGamePage() {
         setSuggestions({ genres: names(data.genres), mechanics: names(data.mechanics), themes: names(data.themes) })
       })
       .catch(() => {})
-  }, [])
+  }, [isModerator])
 
   const set = (field) => (e) => {
     const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value
@@ -224,6 +228,20 @@ export default function AddGamePage() {
     }
   }
 
+  // Not logged in, or not a moderator/admin: show only a message, not the form
+  if (!isModerator) {
+    return (
+      <div className="add-game-page">
+        <div className="ag-container">
+          <div className="ag-notice ag-notice-warning" role="alert">
+            Log in as a moderator to access this page.{' '}
+            <Link to="/login" state={{ from: '/moderation/add-game' }}>Log in</Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="add-game-page">
       <div className="ag-container">
@@ -231,13 +249,6 @@ export default function AddGamePage() {
           <h1>Enter game</h1>
           <p className="ag-muted">Add a board game profile to the database by hand. Only the title is required.</p>
         </div>
-
-        {!token && (
-          <div className="ag-notice ag-notice-warning">
-            You're not logged in. Log in with a moderator account before saving, or the game won't be added.{' '}
-            <Link to="/login">Log in</Link>
-          </div>
-        )}
 
         {savedGame && (
           <div className="ag-notice ag-notice-success">
