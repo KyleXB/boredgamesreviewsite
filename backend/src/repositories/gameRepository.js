@@ -181,7 +181,7 @@ const gameRepository = {
   },
 
   // Create a game entered manually by a moderator (no BGG ID needed)
-  async createGame(gameData) {
+  async createGame(gameData, client = prisma) {
     const { genres = [], mechanics = [], themes = [], baseGameId, ...rest } = gameData
     const connectNames = (names) => ({
       connectOrCreate: names.map(name => ({
@@ -190,7 +190,7 @@ const gameRepository = {
       }))
     })
 
-    return await prisma.game.create({
+    return await client.game.create({
       data: {
         ...rest,
         ...(baseGameId ? { baseGame: { connect: { id: baseGameId } } } : {}),

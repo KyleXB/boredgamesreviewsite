@@ -1,5 +1,7 @@
 const gameRepository = require('../repositories/gameRepository')
 const gameRequestRepository = require('../repositories/gameRequestRepository')
+const gameService = require('./gameService')
+const bggService = require('./bggService')
 
 function requestError(status, message) {
   const error = new Error(message)
@@ -8,6 +10,48 @@ function requestError(status, message) {
 }
 
 const gameRequestService = {
+  async listPending() {
+    return gameRequestRepository.findPending()
+  },
+
+  async deny(requestId, reviewerId) {
+    const result = await gameRequestRepository.deny(requestId, reviewerId)
+    if (!result.count) throw requestError(404, 'This pending request was not found. It may already have been reviewed.')
+    return { id: requestId, status: 'DENIED' }
+  },
+
+  async approve({ requestId, reviewerId, bggId }) {
+    const request = await gameRequestRepository.findById(requestId)
+    if (!request || request.status !== 'PENDING') {
+      throw requestError(404, 'This pending request was not found. It may already have been reviewed.')
+    }
+
+    const suppliedId = bggId !== undefined && bggId !== null && String(bggId).trim() !== ''
+    const finalBggId = suppliedId ? Number(bggId) : request.bggId
+    if (!finalBggId) throw requestError(400, 'Enter a BoardGameGeek ID before approving this request.')
+    if (!Number.isSafeInteger(finalBggId) || finalBggId <= 0) {
+      throw requestError(400, 'Enter a valid BoardGameGeek ID.')
+    }
+
+    const bggGame = await bggService.getGame(finalBggId)
+    if (bggGame.isExpansion !== request.isExpansion) {
+      throw requestError(409, 'The BoardGameGeek ID is for a different game type. Check whether this request is an expansion, then try again.')
+    }
+
+    const result = await gameRequestRepository.acceptWithGame(
+      requestId,
+      reviewerId,
+      {
+        ...bggGame,
+        baseGameId: bggGame.isExpansion ? request.baseGameId || undefined : undefined,
+        allowDuplicateTitle: true,
+      },
+      (tx, gameInput) => gameService.createGame(gameInput, tx),
+    )
+    if (!result) throw requestError(404, 'This pending request was already reviewed.')
+    return result
+  },
+
   async create({
     userId,
     title,
