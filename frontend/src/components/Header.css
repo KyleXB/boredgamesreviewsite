@@ -3,9 +3,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: nowrap; /* Forces everything on a single line */
+  flex-wrap: nowrap;
   gap: 12px;
-  padding: 10px 16px;
+  height: 56px;
+  min-height: 56px;
+  padding: 8px 16px;
   background-color: #111827;
   border-bottom: 1px solid #1f2937;
   color: #f3f4f6;
@@ -134,8 +136,8 @@
 /* Auth Buttons (Register & Login) */
 .header-auth {
   display: flex;
-  align-items: stretch;
-  flex-shrink: 0; /* Auth remains visible and doesn't get squashed */
+  align-items: center;
+  flex-shrink: 0;
 }
 
 .user-profile-menu {
@@ -148,14 +150,17 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 9px;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.05);
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 14px;
+  height: 36px;
+  box-sizing: border-box;
   font-weight: 600;
+  padding: 0 9px;
+  color: #f3f4f6;
+  font-size: 14px;
+  border: 1px solid #374151;
+  border-radius: 6px;
+  background-color: #1f2937;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -236,7 +241,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 14px;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 14px;
   text-decoration: none;
   color: #f3f4f6;
   font-size: 14px;

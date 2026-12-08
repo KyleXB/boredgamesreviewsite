@@ -190,10 +190,10 @@ export default function Header() {
           </div>
         ) : (
           <>
-            <Link to="/register" className="auth-btn auth-register">
+            <Link to="/register" className="auth-btn">
               Register
             </Link>
-            <Link to="/login" className="auth-btn auth-login">
+            <Link to="/login" className="auth-btn">
               Login
             </Link>
           </>
