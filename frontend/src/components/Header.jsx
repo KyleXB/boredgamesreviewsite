@@ -27,6 +27,7 @@ export default function Header() {
   const [searchParams] = useSearchParams()
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const userMenuRef = useRef(null)
+  const userMenuButtonRef = useRef(null)
 
   // On the search page, show the current search in the bar
   // (e.g. after following a link from the home page, or pressing Back)
@@ -49,6 +50,7 @@ export default function Header() {
     function handleKeyDown(event) {
       if (event.key === 'Escape') {
         setUserMenuOpen(false)
+        userMenuButtonRef.current?.focus()
       }
     }
 
@@ -128,9 +130,10 @@ export default function Header() {
             <button
               type="button"
               className="username-badge"
+              ref={userMenuButtonRef}
               onClick={() => setUserMenuOpen((open) => !open)}
               aria-expanded={userMenuOpen}
-              aria-haspopup="menu"
+              aria-controls={userMenuOpen ? 'user-menu-panel' : undefined}
             >
               {user.username}
               {user.role && user.role !== 'USER' && (
@@ -140,10 +143,9 @@ export default function Header() {
             </button>
 
             {userMenuOpen && (
-              <div className="user-menu-dropdown" role="menu">
+              <div className="user-menu-dropdown" id="user-menu-panel">
                 <Link
                   to="/profile"
-                  role="menuitem"
                   onClick={() => setUserMenuOpen(false)}
                 >
                   Profile
@@ -151,7 +153,6 @@ export default function Header() {
 
                 <Link
                   to="/request-game"
-                  role="menuitem"
                   onClick={() => setUserMenuOpen(false)}
                 >
                   Request a game
@@ -160,21 +161,18 @@ export default function Header() {
                   <>
                     <Link
                       to="/moderation/add-game"
-                      role="menuitem"
                       onClick={() => setUserMenuOpen(false)}
                     >
                       Enter game
                     </Link>
                     <Link
                       to="/moderation/users"
-                      role="menuitem"
                       onClick={() => setUserMenuOpen(false)}
                     >
                       Manage users
                     </Link>
                     <Link
                       to="/moderation/game-requests"
-                      role="menuitem"
                       onClick={() => setUserMenuOpen(false)}
                     >
                       Game requests
@@ -183,7 +181,6 @@ export default function Header() {
                 )}
                 <button
                   type="button"
-                  role="menuitem"
                   onClick={() => {
                     setUserMenuOpen(false)
                     logout()
