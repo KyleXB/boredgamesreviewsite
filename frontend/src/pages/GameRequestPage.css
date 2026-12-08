@@ -1,26 +1,31 @@
 .game-request-page {
   width: min(760px, calc(100% - 32px));
-  margin: 48px auto;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 16px 64px;
   color: #f3f4f6;
+  text-align: left;
 }
 
 .game-request-page h1 {
-  margin: 0 0 32px;
+  margin: 0 0 6px;
   color: #f9fafb;
+  font-size: 26px;
 }
 
 .game-request-page__intro {
   margin: 0 0 24px;
-  color: #9ca3af;
+  color: #a0a0a0;
+  font-size: 14px;
 }
 
 .game-request-form {
   display: grid;
   gap: 18px;
   padding: 24px;
-  border: 1px solid #374151;
+  border: 1px solid #1f2937;
   border-radius: 10px;
-  background: #1a2234;
+  background: #111827;
 }
 
 .game-request-form label {
@@ -34,9 +39,9 @@
   box-sizing: border-box;
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #4b5563;
+  border: 1px solid #283548;
   border-radius: 6px;
-  background: #111827;
+  background: #1a2234;
   color: #f3f4f6;
   font: inherit;
 }
@@ -113,9 +118,9 @@
   align-items: center;
   min-height: 42px;
   padding: 6px 10px;
-  border: 1px solid #4b5563;
+  border: 1px solid #283548;
   border-radius: 6px;
-  background: #111827;
+  background: #1a2234;
 }
 
 .game-request-form__base-selected span {
@@ -126,7 +131,7 @@
 
 .game-request-form__base-selected button {
   padding: 2px 6px;
-  border: 1px solid #4b5563;
+  border: 1px solid #283548;
   background: transparent;
   color: #f3f4f6;
   cursor: pointer;
@@ -138,9 +143,9 @@
   padding: 4px;
   overflow-y: auto;
   list-style: none;
-  border: 1px solid #4b5563;
+  border: 1px solid #283548;
   border-radius: 6px;
-  background: #111827;
+  background: #1a2234;
 }
 
 .game-request-form__base-results button {
