@@ -244,7 +244,7 @@ const gameService = {
   },
 
   // Create a game profile entered manually by a moderator
-  async createGame(input = {}) {
+  async createGame(input = {}, client) {
     const title = optionalText(input.title, 'Title', 200)
     if (!title) throw badRequest('Title is required.')
 
@@ -318,7 +318,7 @@ const gameService = {
     for (let attempt = 0; attempt < 5; attempt++) {
       if (autoId) data.bggId = await gameRepository.nextManualBggId(MANUAL_ID_START)
       try {
-        return await gameRepository.createGame(data)
+        return await gameRepository.createGame(data, client)
       } catch (error) {
         const bggIdTaken = error.code === 'P2002' && String(error.meta?.target ?? error.message).includes('bggId')
         if (!(autoId && bggIdTaken)) throw error

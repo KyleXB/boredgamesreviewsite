@@ -172,6 +172,13 @@ export default function Header() {
                     >
                       Manage users
                     </Link>
+                    <Link
+                      to="/moderation/game-requests"
+                      role="menuitem"
+                      onClick={() => setUserMenuOpen(false)}
+                    >
+                      Game requests
+                    </Link>
                   </>
                 )}
                 <button

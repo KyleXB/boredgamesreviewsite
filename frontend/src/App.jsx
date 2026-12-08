@@ -9,6 +9,7 @@ import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import SearchPage from './pages/SearchPage'
 import AddGamePage from './pages/AddGamePage'
 import ModerationUsersPage from './pages/ModerationUsersPage'
+import ModerationGameRequestsPage from './pages/ModerationGameRequestsPage'
 import ProfilePage from './pages/ProfilePage'
 import GameRequestPage from './pages/GameRequestPage'
 import './App.css'
@@ -31,6 +32,7 @@ export default function App() {
             <Route path="/search" element={<SearchPage />} />          
             <Route path="/moderation/add-game" element={<AddGamePage />} />
             <Route path="/moderation/users" element={<ModerationUsersPage />} />
+            <Route path="/moderation/game-requests" element={<ModerationGameRequestsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/request-game" element={<GameRequestPage />} />
           </Routes>
