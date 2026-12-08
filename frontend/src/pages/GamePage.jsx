@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import './GamePage.css'
 
@@ -47,6 +47,9 @@ export default function GamePage() {
   const [reviewRating, setReviewRating] = useState(0)
   const [hoveredRating, setHoveredRating] = useState(0)
   const [reviewText, setReviewText] = useState('')
+  const reviewOpenerRef = useRef(null)
+  const reviewDialogRef = useRef(null)
+  const reviewCloseButtonRef = useRef(null)
   const { user, token } = useAuth()
   const isLoggedIn = Boolean(user && token)
   const [isSavingReview, setIsSavingReview] = useState(false)
@@ -160,6 +163,55 @@ export default function GamePage() {
   useEffect(() => {
     if (!isReviewOpen) return
 
+    reviewCloseButtonRef.current?.focus()
+
+    function handleDialogKeyDown(event) {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setIsReviewOpen(false)
+        return
+      }
+
+      if (event.key !== 'Tab') return
+
+      const focusableElements = Array.from(
+        reviewDialogRef.current?.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        ) ?? []
+      ).filter((element) => element.getClientRects().length > 0)
+
+      if (focusableElements.length === 0) {
+        event.preventDefault()
+        reviewDialogRef.current?.focus()
+        return
+      }
+
+      const firstElement = focusableElements[0]
+      const lastElement = focusableElements[focusableElements.length - 1]
+      const focusIsInsideDialog = reviewDialogRef.current?.contains(document.activeElement)
+
+      if (event.shiftKey && (!focusIsInsideDialog || document.activeElement === firstElement)) {
+        event.preventDefault()
+        lastElement.focus()
+      } else if (!event.shiftKey && (!focusIsInsideDialog || document.activeElement === lastElement)) {
+        event.preventDefault()
+        firstElement.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleDialogKeyDown)
+
+    return () => {
+      document.removeEventListener('keydown', handleDialogKeyDown)
+      if (reviewOpenerRef.current?.isConnected) {
+        reviewOpenerRef.current.focus()
+      }
+    }
+  }, [isReviewOpen])
+
+  useEffect(() => {
+    if (!isReviewOpen) return
+
     let touchStartY = 0
 
     function canScrollInsideModal(target, deltaY) {
@@ -236,7 +288,8 @@ export default function GamePage() {
   if (error) return <main className="game-page">{error}</main>
   if (!game) return null
 
-  function openReviewModal() {
+  function openReviewModal(event) {
+    reviewOpenerRef.current = event.currentTarget
     setReviewRating(currentReview?.rating ?? 0)
     setReviewText(currentReview?.content ?? '')
     setHoveredRating(0)
@@ -857,6 +910,7 @@ export default function GamePage() {
         >
           <section
             className="review-modal"
+            ref={reviewDialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="review-modal-title"
@@ -864,6 +918,7 @@ export default function GamePage() {
             <button
               type="button"
               className="review-modal__close"
+              ref={reviewCloseButtonRef}
               aria-label="Close review window"
               onClick={() => setIsReviewOpen(false)}
             >
