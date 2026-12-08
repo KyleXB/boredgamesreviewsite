@@ -35,6 +35,10 @@
   color: #a0a0a0;
 }
 
+.ag-header .ag-muted {
+  font-size: 14px;
+}
+
 /* Sections */
 .ag-form fieldset {
   border: 1px solid #3a3a3a;
