@@ -240,7 +240,7 @@ export default function ProfilePage() {
               <h2>My Games</h2>
             </div>
 
-            <div className="status-tabs" role="tablist" aria-label="Filter games by status">
+            <div className="status-tabs" role="group" aria-label="Filter games by status">
               {STATUS_TABS.map((tab) => {
                 const count =
                   tab.key === 'ALL'
@@ -250,8 +250,7 @@ export default function ProfilePage() {
                   <button
                     key={tab.key}
                     type="button"
-                    role="tab"
-                    aria-selected={activeTab === tab.key}
+                    aria-pressed={activeTab === tab.key}
                     className={`status-tab ${activeTab === tab.key ? 'active' : ''}`}
                     onClick={() => {
                       setActiveTab(tab.key)
