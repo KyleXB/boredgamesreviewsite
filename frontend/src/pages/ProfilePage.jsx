@@ -312,6 +312,7 @@ export default function ProfilePage() {
                                   className={`status-ipo-btn ${isActive ? 'active' : ''} ${isPlayedLocked ? 'locked' : ''}`}
                                   disabled={isPlayedLocked}
                                   aria-pressed={isActive}
+                                  aria-label={label}
                                   title={
                                     isPlayedLocked
                                       ? 'Delete your review before removing from Played.'
