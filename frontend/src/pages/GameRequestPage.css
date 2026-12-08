@@ -85,3 +85,84 @@
 .game-request-form__message--error {
   color: #e05a5a;
 }
+
+.game-request-form label.game-request-form__checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.game-request-form__checkbox input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  padding: 0;
+  accent-color: #2563eb;
+}
+
+.game-request-form__base-picker {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  color: #e5e7eb;
+}
+
+.game-request-form__base-selected {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 6px 10px;
+  border: 1px solid #4b5563;
+  border-radius: 6px;
+  background: #111827;
+}
+
+.game-request-form__base-selected span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.game-request-form__base-selected button {
+  padding: 2px 6px;
+  border: 1px solid #4b5563;
+  background: transparent;
+  color: #f3f4f6;
+  cursor: pointer;
+}
+
+.game-request-form__base-results {
+  max-height: 220px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid #4b5563;
+  border-radius: 6px;
+  background: #111827;
+}
+
+.game-request-form__base-results button {
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #f3f4f6;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.game-request-form__base-results button:hover {
+  background: #263248;
+}
+
+.game-request-form__base-year {
+  color: #9ca3af;
+  font-size: 0.85em;
+  font-weight: 400;
+  white-space: nowrap;
+  margin-left: 5px;
+}

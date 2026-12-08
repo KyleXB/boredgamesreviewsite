@@ -10,6 +10,8 @@ router.post('/', authenticateToken, async (req, res) => {
       title: req.body.title,
       bggId: req.body.bggId,
       note: req.body.note,
+      isExpansion: req.body.isExpansion,
+      baseGameId: req.body.baseGameId,
     })
 
     res.status(201).json({ request })

@@ -8,19 +8,35 @@ const gameRequestRepository = {
     })
   },
 
-  async create({ userId, title, bggId, note }) {
+  async create({
+    userId,
+    title,
+    bggId,
+    note,
+    isExpansion,
+    baseGameId,
+  }) {
     return prisma.gameRequest.create({
       data: {
         title,
         bggId,
         note,
+        isExpansion,
         user: { connect: { id: userId } },
+        ...(baseGameId
+          ? { baseGame: { connect: { id: baseGameId } } }
+          : {}),
       },
       select: {
         id: true,
         title: true,
         bggId: true,
         note: true,
+        isExpansion: true,
+        baseGameId: true,
+        baseGame: {
+          select: { id: true, title: true },
+        },
         status: true,
         createdAt: true,
       },

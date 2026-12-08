@@ -1,9 +1,118 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import './GameRequestPage.css'
 
 const API_BASE_URL = 'http://localhost:3001/api'
+
+
+function decodeHtmlEntities(value) {
+  const textarea = document.createElement('textarea')
+  textarea.innerHTML = String(value ?? '')
+  return textarea.value
+}
+
+function BaseGamePicker({ value, onChange }) {
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState([])
+
+  useEffect(() => {
+    const searchQuery = query.trim()
+    if (searchQuery.length < 2) return
+
+    const controller = new AbortController()
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch(
+          `${API_BASE_URL}/games/search?q=${encodeURIComponent(searchQuery)}`,
+          { signal: controller.signal }
+        )
+
+        if (response.ok) {
+          const games = await response.json()
+          setResults(Array.isArray(games) ? games.filter((game) => !game.isExpansion) : [])        
+        }
+      } catch (error) {
+        if (error.name !== 'AbortError') setResults([])
+      }
+    }, 250)
+
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [query])
+
+  return (
+    <div className="game-request-form__base-picker">
+      <span className="game-request-form__label-row">
+        <span>Base Game</span>
+      </span>
+      {value ? (
+        <div className="game-request-form__base-selected">
+          <span>
+            {decodeHtmlEntities(value.title)}
+            <button
+              type="button"
+              onClick={() => onChange(null)}
+              aria-label="Remove selected base game"
+            >
+              ×
+            </button>
+          </span>
+        </div>
+      ) : (
+        <>
+          <input
+            id="base-game-search"
+            type="search"
+            value={query}
+            placeholder="Search for the base game…"
+            onChange={(event) => {
+              const nextQuery = event.target.value
+              setQuery(nextQuery)
+              if (nextQuery.trim().length < 2) setResults([])
+            }}
+            autoComplete="off"
+          />
+
+          {results.length > 0 && (
+            <ul className="game-request-form__base-results">
+              {results.map((game) => {
+                const title = decodeHtmlEntities(game.title)
+
+                return (
+                  <li key={game.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onChange({
+                          id: game.id,
+                          title: game.title,
+                          yearPublished: game.yearPublished,
+                        })
+                        setQuery('')
+                        setResults([])
+                      }}
+                    >
+                      {title}
+                      {game.yearPublished != null && (
+                        <span className="game-request-form__base-year">
+                          ({game.yearPublished})
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
 
 export default function GameRequestPage() {
   const { isAuthenticated, loading, token } = useAuth()
@@ -12,6 +121,8 @@ export default function GameRequestPage() {
   const [note, setNote] = useState('')
   const [message, setMessage] = useState(null)
   const [submitting, setSubmitting] = useState(false)
+  const [isExpansion, setIsExpansion] = useState(false)
+  const [baseGame, setBaseGame] = useState(null)
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -29,6 +140,8 @@ export default function GameRequestPage() {
           title: title.trim(),
           bggId: bggId.trim() ? Number(bggId) : null,
           note: note.trim(),
+          isExpansion,
+          baseGameId: baseGame?.id ?? null,
         }),
       })
 
@@ -42,6 +155,8 @@ export default function GameRequestPage() {
       setTitle('')
       setBggId('')
       setNote('')
+      setIsExpansion(false)
+      setBaseGame(null)
     } catch (error) {
       setMessage({ type: 'error', text: error.message })
     } finally {
@@ -76,7 +191,7 @@ export default function GameRequestPage() {
         <label>
           <span className="game-request-form__label-row">
                 <span>Game Title</span>
-            </span>
+          </span>
           <input
             type="text"
             value={title}
@@ -100,6 +215,23 @@ export default function GameRequestPage() {
                 step="1"
             />
             </label>
+
+        <label className="game-request-form__checkbox">
+          <input
+            type="checkbox"
+            checked={isExpansion}
+            onChange={(event) => {
+              const checked = event.target.checked
+              setIsExpansion(checked)
+              if (!checked) setBaseGame(null)
+            }}
+          />
+          <span>This game is an expansion</span>
+        </label>
+
+        {isExpansion && (
+          <BaseGamePicker value={baseGame} onChange={setBaseGame} />
+        )}
 
         <label>
             <span className="game-request-form__label-row">
