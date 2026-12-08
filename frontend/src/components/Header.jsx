@@ -18,6 +18,8 @@ const CATEGORY_PLACEHOLDERS = {
 
 export default function Header() {
   const { user, isAuthenticated, logout } = useAuth()
+  // Moderator tools in the menu are only for moderators and admins
+  const isModerator = ['MODERATOR', 'ADMIN'].includes(String(user?.role ?? '').toUpperCase())
   const [category, setCategory] = useState('all')
   const [query, setQuery] = useState('')
   const navigate = useNavigate()
@@ -146,7 +148,24 @@ export default function Header() {
                 >
                   Request a game
                 </Link>
-
+                {isModerator && (
+                  <>
+                    <Link
+                      to="/moderation/add-game"
+                      role="menuitem"
+                      onClick={() => setUserMenuOpen(false)}
+                    >
+                      Enter game
+                    </Link>
+                    <Link
+                      to="/moderation/users"
+                      role="menuitem"
+                      onClick={() => setUserMenuOpen(false)}
+                    >
+                      Manage users
+                    </Link>
+                  </>
+                )}
                 <button
                   type="button"
                   role="menuitem"

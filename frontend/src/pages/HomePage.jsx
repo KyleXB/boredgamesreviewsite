@@ -20,13 +20,15 @@ export default function HomePage() {
   const [mechanicSort, setMechanicSort] = useState('asc')
   const [themeSort, setThemeSort] = useState('asc')
 
-  // Live state from backend database
+  // Live state from backend
   const [popularGames, setPopularGames] = useState([])
   const [recommendedGames, setRecommendedGames] = useState([])
   const [rawGenres, setRawGenres] = useState([])
   const [rawMechanics, setRawMechanics] = useState([])
   const [rawThemes, setRawThemes] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0) // bump to retry loading
 
   const carouselRef = useRef(null)
 
@@ -40,8 +42,17 @@ export default function HomePage() {
     }
   }
 
-  // Fetch live games, categories, and recommendations from backend
+  // Fetch live games, categories, and recommendations from the backend database.
+  // Each section loads on its own, so one failing request doesn't empty the others.
   useEffect(() => {
+    let cancelled = false
+
+    async function getJson(path) {
+      const res = await fetch(`${API_BASE_URL}${path}`)
+      if (!res.ok) throw new Error(`${path} answered with status ${res.status}`)
+      return res.json()
+    }
+
     async function fetchHomeData() {
       try {
         const recHeaders = token ? { Authorization: `Bearer ${token}` } : {}
@@ -72,6 +83,19 @@ export default function HomePage() {
       } finally {
         setLoading(false)
       }
+
+      const failed = [pop, rec, cat].filter(r => r.status === 'rejected')
+      if (failed.length > 0) {
+        failed.forEach(r => console.warn('Could not load home page data:', r.reason))
+        // fetch throws a TypeError when the server can't be reached at all
+        const serverUnreachable = failed.some(r => r.reason instanceof TypeError)
+        setLoadError(
+          serverUnreachable
+            ? `Couldn't reach the server at ${API_BASE_URL}. Make sure the backend is running (npm start in the backend folder), then press Retry.`
+            : 'Part of the home page could not be loaded from the server. Press Retry to try again.'
+        )
+      }
+      setLoading(false)
     }
 
     fetchHomeData()
@@ -79,25 +103,25 @@ export default function HomePage() {
 
   // Sorted items based on current sort direction (asc: A-Z, desc: Z-A)
   const sortedGenres = useMemo(() => {
-    return [...rawGenres].sort((a, b) =>
-      genreSort === 'asc'
-        ? a.name.localeCompare(b.name)
+    return [...rawGenres].sort((a, b) => 
+      genreSort === 'asc' 
+        ? a.name.localeCompare(b.name) 
         : b.name.localeCompare(a.name)
     )
   }, [rawGenres, genreSort])
 
   const sortedMechanics = useMemo(() => {
-    return [...rawMechanics].sort((a, b) =>
-      mechanicSort === 'asc'
-        ? a.name.localeCompare(b.name)
+    return [...rawMechanics].sort((a, b) => 
+      mechanicSort === 'asc' 
+        ? a.name.localeCompare(b.name) 
         : b.name.localeCompare(a.name)
     )
   }, [rawMechanics, mechanicSort])
 
   const sortedThemes = useMemo(() => {
-    return [...rawThemes].sort((a, b) =>
-      themeSort === 'asc'
-        ? a.name.localeCompare(b.name)
+    return [...rawThemes].sort((a, b) => 
+      themeSort === 'asc' 
+        ? a.name.localeCompare(b.name) 
         : b.name.localeCompare(a.name)
     )
   }, [rawThemes, themeSort])
@@ -113,19 +137,22 @@ export default function HomePage() {
           </div>
 
           <div className="popular-list">
+            {loading && popularGames.length === 0 && (
+              <p className="home-loading">Loading games…</p>
+            )}
             {popularGames.map((game, index) => {
               const splashStyle = game.image
                 ? {
-                  backgroundImage: `linear-gradient(to right, rgba(15, 23, 42, 0.90) 0%, rgba(26, 34, 52, 0.72) 100%), url("${game.image}")`
-                }
+                    backgroundImage: `linear-gradient(to right, rgba(15, 23, 42, 0.90) 0%, rgba(26, 34, 52, 0.72) 100%), url("${game.image}")`
+                  }
                 : {}
 
               return (
                 <div key={game.id} className="popular-item-card">
                   {/* Whole block click navigates to game page with splash background */}
-                  <Link
-                    to={`/game/${game.id}`}
-                    className="popular-main-link"
+                  <Link 
+                    to={`/game/${game.id}`} 
+                    className="popular-main-link" 
                     style={splashStyle}
                     aria-label={`View ${game.title} game page`}
                   >
@@ -134,7 +161,7 @@ export default function HomePage() {
                         <span className="popular-rank">#{index + 1}</span> {game.title}
                       </span>
 
-                      {/* Display two biggest tags for top 3 games */}
+                      {/* Display two biggest tags for top 3 games as requested */}
                       {index < 3 && game.tags && game.tags.length > 0 && (
                         <div className="popular-tags">
                           {game.tags.slice(0, 2).map(tag => (
@@ -146,9 +173,9 @@ export default function HomePage() {
                   </Link>
 
                   {/* Distinct review bubble clickable to the game's reviews (keeps original color) */}
-                  <Link
-                    to={`/game/${game.id}#reviews`}
-                    className="popular-rating-bubble"
+                  <Link 
+                    to={`/game/${game.id}#reviews`} 
+                    className="popular-rating-bubble" 
                     title={`View reviews for ${game.title} (${(parseFloat(game.rating) || 0).toFixed(1)} stars)`}
                     aria-label={`View reviews for ${game.title}`}
                   >
@@ -186,15 +213,15 @@ export default function HomePage() {
                 </span>
               </div>
               {userLoggedIn && (
-                <span className="rec-subtitle">Curated from your game history and reviews</span>
+                <span className="rec-subtitle">Curated from your play history and preferred mechanics</span>
               )}
             </div>
 
             {userLoggedIn ? (
               <div className="carousel-wrapper">
-                <button
-                  type="button"
-                  className="carousel-btn left-arrow"
+                <button 
+                  type="button" 
+                  className="carousel-btn left-arrow" 
                   onClick={() => scrollRecommendations('left')}
                   aria-label="Previous recommendations"
                 >
@@ -205,13 +232,13 @@ export default function HomePage() {
                   {recommendedGames.map((game) => (
                     <Link to={`/game/${game.id}`} key={game.id} className="rec-card">
                       <div className="rec-image-box">
-                        <img
-                          src={game.image}
-                          alt={game.title}
-                          loading="lazy"
+                        <img 
+                          src={game.image} 
+                          alt={game.title} 
+                          loading="lazy" 
                           onError={(e) => {
                             e.target.style.display = 'none'
-                          }}
+                          }} 
                         />
                       </div>
                       <div className="rec-info">
@@ -222,9 +249,9 @@ export default function HomePage() {
                   ))}
                 </div>
 
-                <button
-                  type="button"
-                  className="carousel-btn right-arrow"
+                <button 
+                  type="button" 
+                  className="carousel-btn right-arrow" 
                   onClick={() => scrollRecommendations('right')}
                   aria-label="Next recommendations"
                 >

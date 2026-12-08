@@ -1,17 +1,30 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useState, useEffect } from 'react'
+import { useNavigate, useLocation } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import './AuthPages.css'
 
+// Logs in through AuthContext, which saves the login in the browser
+// (localStorage), so you stay logged in after leaving this page and after
+// reloading or reopening the site, until you log out or the token expires.
 export default function LoginPage() {
   const navigate = useNavigate()
-  const { login } = useAuth()
+  const location = useLocation()
+  const { login, isAuthenticated, user } = useAuth()
 
-  const [emailOrUsername, setEmailOrUsername] = useState('')
+  // Where to go after logging in: the page that sent you here, or the home page
+  const returnTo = location.state?.from || '/'
+
+  const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [invalid, setInvalid] = useState({ identifier: false, password: false })
   const [message, setMessage] = useState({ text: '', type: '' })
   const [loading, setLoading] = useState(false)
+
+  // Already logged in (e.g. opened /login again): go back
+  useEffect(() => {
+    if (isAuthenticated && !loading) navigate(returnTo, { replace: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated])
 
   const clearError = (field) => {
     setInvalid((prev) => ({ ...prev, [field]: false }))
@@ -20,39 +33,60 @@ export default function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    const trimmedIdentifier = emailOrUsername.trim()
-    const identifierOk = trimmedIdentifier.length > 0
+    const trimmed = identifier.trim()
+    const identifierOk = trimmed.length > 0
     const passwordOk = password.length > 0
 
     setInvalid({ identifier: !identifierOk, password: !passwordOk })
 
-    if (!identifierOk) return setMessage({ text: 'Please enter your email or username.', type: 'error' })
+    if (!identifierOk) return setMessage({ text: 'Please enter your e-mail or username.', type: 'error' })
     if (!passwordOk) return setMessage({ text: 'Please enter your password.', type: 'error' })
 
     setLoading(true)
     try {
-      await login(trimmedIdentifier, password)
-      setMessage({ text: 'Logged in successfully! Redirecting...', type: 'success' })
-      setTimeout(() => navigate('/'), 600)
+      // The backend accepts either an e-mail or a username
+      const loggedInUser = await login(trimmed, password)
+      setMessage({ text: `Logged in as ${loggedInUser.username}.`, type: 'success' })
+      navigate(returnTo, { replace: true })
     } catch (err) {
-      setMessage({ text: err.message || 'Incorrect credentials.', type: 'error' })
+      const text = err.message === 'Failed to fetch'
+        ? 'The server did not respond. Check that the backend is running.'
+        : err.message === 'Invalid credentials.'
+          ? 'Incorrect e-mail/username or password.'
+          : err.message
+      setInvalid({ identifier: true, password: true })
+      setMessage({ text, type: 'error' })
     } finally {
       setLoading(false)
     }
+  }
+
+  // Carry over the e-mail if one was typed, so it's pre-filled
+  const goToForgot = () => {
+    const trimmed = identifier.trim()
+    navigate(trimmed.includes('@') ? `/forgot?email=${encodeURIComponent(trimmed)}` : '/forgot')
+  }
+
+  if (isAuthenticated && !loading) {
+    return (
+      <div className="auth-page">
+        <p className="auth-message success" role="status">You're logged in as {user?.username}.</p>
+      </div>
+    )
   }
 
   return (
     <main className="auth-page">
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
         <div className="auth-field">
-          <label htmlFor="identifier">E-mail or Username</label>
+          <label htmlFor="identifier">E-mail or username</label>
           <input
             type="text"
             id="identifier"
             autoComplete="username"
-            value={emailOrUsername}
+            value={identifier}
             className={invalid.identifier ? 'invalid' : ''}
-            onChange={(e) => { setEmailOrUsername(e.target.value); clearError('identifier') }}
+            onChange={(e) => { setIdentifier(e.target.value); clearError('identifier') }}
           />
         </div>
 
@@ -73,13 +107,11 @@ export default function LoginPage() {
         </button>
 
         <div className="auth-secondary">
-          <button type="button" onClick={() => navigate('/forgot')}>Forgot password</button>
+          <button type="button" onClick={goToForgot}>Forgot password</button>
           <button type="button" onClick={() => navigate('/register')}>Create account</button>
         </div>
 
-        {message.text && (
-          <p className={`auth-message ${message.type}`} role="status">{message.text}</p>
-        )}
+        <p className={`auth-message ${message.type}`} role="status">{message.text}</p>
       </form>
     </main>
   )

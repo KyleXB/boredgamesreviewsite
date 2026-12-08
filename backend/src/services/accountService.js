@@ -1,11 +1,22 @@
 // IAccountService - Application logic for accounts and authentication
 const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
+const crypto = require('crypto')
 const accountRepository = require('../repositories/accountRepository')
 
 const JWT_SECRET = process.env.JWT_SECRET || 'boredgames_default_secret_key'
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d'
 
+// Secret code that lets someone register as a moderator (set in .env).
+// If it's not set, moderator sign-up is turned off.
+const MODERATOR_SIGNUP_CODE = process.env.MODERATOR_SIGNUP_CODE || ''
+
+// Compare codes without leaking how many characters matched
+function codesMatch(given, expected) {
+  const a = crypto.createHash('sha256').update(String(given)).digest()
+  const b = crypto.createHash('sha256').update(String(expected)).digest()
+  return crypto.timingSafeEqual(a, b)
+}
 const VALID_GAME_STATUSES = ['VIEWED', 'WISHLIST', 'PLAYED', 'OWNED']
 
 const accountService = {
@@ -28,7 +39,7 @@ const accountService = {
   /**
    * Register a new user
    */
-  async register({ email, username, password, dateOfBirth = null }) {
+  async register({ email, username, password, dateOfBirth = null, moderatorCode }) {
     if (!email || !username || !password) {
       throw { status: 400, message: 'Email, username, and password are required.' }
     }
@@ -55,6 +66,10 @@ const accountService = {
 
     // Check uniqueness
     const existingEmail = await accountRepository.findByEmail(email)
+    if (existingEmail?.isBanned) {
+      // Banned accounts stay in the database, so their e-mail can't be reused
+      throw { status: 403, message: 'This e-mail address belongs to a banned account and cannot be used to create a new account.' }
+    }
     if (existingEmail) {
       throw { status: 409, message: 'An account with this email already exists.' }
     }
@@ -62,6 +77,18 @@ const accountService = {
     const existingUsername = await accountRepository.findByUsername(username)
     if (existingUsername) {
       throw { status: 409, message: 'This username is already taken.' }
+    }
+
+    // Moderator sign-up: only with the correct code from .env
+    let role = 'USER'
+    if (moderatorCode !== undefined && moderatorCode !== null && moderatorCode !== '') {
+      if (!MODERATOR_SIGNUP_CODE) {
+        throw { status: 403, message: 'Moderator sign-up is turned off on this server.' }
+      }
+      if (!codesMatch(moderatorCode, MODERATOR_SIGNUP_CODE)) {
+        throw { status: 403, message: 'Incorrect moderator code.' }
+      }
+      role = 'MODERATOR'
     }
 
     // Hash password with salt rounds = 10
@@ -73,7 +100,7 @@ const accountService = {
       username,
       passwordHash,
       dateOfBirth,
-      role: 'USER'
+      role
     })
 
     const token = this.generateToken(newUser)
@@ -104,15 +131,16 @@ const accountService = {
       throw { status: 401, message: 'Invalid credentials.' }
     }
 
-    // Check account ban status
-    if (user.isBanned) {
-      throw { status: 403, message: 'Your account has been banned. Please contact support.' }
-    }
-
-    // Verify password hash
+    // Verify password hash first, so the ban message is only shown to the
+    // account's owner (and doesn't reveal to others that an account is banned)
     const isMatch = await bcrypt.compare(password, user.passwordHash)
     if (!isMatch) {
       throw { status: 401, message: 'Invalid credentials.' }
+    }
+
+    // Check account ban status
+    if (user.isBanned) {
+      throw { status: 403, message: 'Your account has been banned. Please contact support.' }
     }
 
     const token = this.generateToken(user)

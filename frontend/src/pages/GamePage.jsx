@@ -75,6 +75,12 @@ export default function GamePage() {
   const [reviewSort, setReviewSort] = useState('date')
   const [currentReviewPage, setCurrentReviewPage] = useState(1)
   const [isDeletingReview, setIsDeletingReview] = useState(false)
+  // Moderators and admins can remove any review or rating
+  const isModerator = ['MODERATOR', 'ADMIN'].includes(
+    String(user?.role ?? '').toUpperCase()
+  )
+  const [moderatingId, setModeratingId] = useState(null)
+  const [moderationError, setModerationError] = useState('')
   const currentReview = game?.reviews?.find(
     (review) => review.userId === user?.id
   )
@@ -92,6 +98,10 @@ export default function GamePage() {
   const displayedRating = hoveredRating || reviewRating
 
   const writtenReviews = reviews.filter((review) => review.content?.trim())
+  // Star ratings without text (not shown in the review list; moderators see them separately)
+  const ratingOnlyReviews = reviews
+    .filter((review) => !review.content?.trim())
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
 
   const sortedWrittenReviews = [...writtenReviews].sort((a, b) => {
     if (reviewSort === 'score') {
@@ -283,6 +293,83 @@ export default function GamePage() {
       setReviewError(error.message)
     } finally {
       setIsSavingReview(false)
+    }
+  }
+
+  // Moderator action: remove any review completely, or only its text
+  async function handleModeratorRemove(review, textOnly) {
+    if (!token || !isModerator) return
+
+    const author = review.user?.username || 'this user'
+    const question = textOnly
+      ? `Remove the text of ${author}'s review? Their ${Number(review.rating).toFixed(1)}-star rating stays.`
+      : `Remove ${author}'s review and rating completely? This can't be undone.`
+    if (!window.confirm(question)) return
+
+    setModeratingId(review.id)
+    setModerationError('')
+
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/reviews/by-id/${encodeURIComponent(review.id)}${textOnly ? '/text' : ''}`,
+        {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      )
+      const data = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        throw new Error(
+          response.status === 403
+            ? 'Only moderators and admins can remove reviews.'
+            : data.error || 'Could not remove the review.'
+        )
+      }
+
+      setGame((currentGame) => ({
+        ...currentGame,
+        reviews: textOnly
+          ? (currentGame.reviews || []).map((r) =>
+              r.id === review.id ? { ...r, content: null } : r
+            )
+          : (currentGame.reviews || []).filter((r) => r.id !== review.id),
+      }))
+    } catch (error) {
+      setModerationError(error.message)
+    } finally {
+      setModeratingId(null)
+    }
+  }
+
+  // Moderator action: ban the author of a review (account is kept, can't log in)
+  async function handleBanAuthor(review) {
+    if (!token || !isModerator) return
+
+    const author = review.user?.username || 'this user'
+    if (
+      !window.confirm(
+        `Ban ${author}? They won't be able to log in, and their e-mail can't be used for a new account. Their reviews stay until you remove them.`
+      )
+    ) return
+
+    setModeratingId(review.id)
+    setModerationError('')
+
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/moderation/users/${encodeURIComponent(review.userId)}/ban`,
+        { method: 'POST', headers: { Authorization: `Bearer ${token}` } }
+      )
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.error || 'Could not ban this user.')
+
+      setModerationError('')
+      window.alert(data.message || `${author} has been banned.`)
+    } catch (error) {
+      setModerationError(error.message)
+    } finally {
+      setModeratingId(null)
     }
   }
 
@@ -637,6 +724,38 @@ export default function GamePage() {
                     </header>
 
                     <p>{review.content}</p>
+
+                    {isModerator && (
+                      <div className="game-page__mod-actions">
+                        <span className="game-page__mod-label">Moderator</span>
+                        <button
+                          type="button"
+                          className="game-page__mod-btn"
+                          onClick={() => handleModeratorRemove(review, true)}
+                          disabled={moderatingId === review.id}
+                        >
+                          Remove text
+                        </button>
+                        <button
+                          type="button"
+                          className="game-page__mod-btn game-page__mod-btn--danger"
+                          onClick={() => handleModeratorRemove(review, false)}
+                          disabled={moderatingId === review.id}
+                        >
+                          {moderatingId === review.id ? 'Removing…' : 'Remove review'}
+                        </button>
+                        {review.userId !== user?.id && (
+                          <button
+                            type="button"
+                            className="game-page__mod-btn game-page__mod-btn--danger"
+                            onClick={() => handleBanAuthor(review)}
+                            disabled={moderatingId === review.id}
+                          >
+                            Ban {review.user?.username || 'user'}
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </article>
                 ))}
               </div> 
@@ -678,6 +797,51 @@ export default function GamePage() {
             </>
           ) : (
             <p className="game-page__no-reviews">No written reviews yet.</p>
+          )}
+
+          {moderationError && (
+            <p className="game-page__mod-error" role="alert">{moderationError}</p>
+          )}
+
+          {isModerator && ratingOnlyReviews.length > 0 && (
+            <details className="game-page__mod-ratings">
+              <summary>
+                Ratings without text ({ratingOnlyReviews.length}) – only moderators see this list
+              </summary>
+
+              <ul>
+                {ratingOnlyReviews.map((review) => (
+                  <li key={review.id}>
+                    <strong>{review.user?.username || 'User'}</strong>
+                    <span className="game-page__review-rating">
+                      <RatingStars rating={review.rating} />
+                      <span>{Number(review.rating).toFixed(1)}/5</span>
+                    </span>
+                    <time dateTime={review.createdAt}>
+                      {new Date(review.createdAt).toLocaleDateString()}
+                    </time>
+                    <button
+                      type="button"
+                      className="game-page__mod-btn game-page__mod-btn--danger"
+                      onClick={() => handleModeratorRemove(review, false)}
+                      disabled={moderatingId === review.id}
+                    >
+                      {moderatingId === review.id ? 'Removing…' : 'Remove rating'}
+                    </button>
+                    {review.userId !== user?.id && (
+                      <button
+                        type="button"
+                        className="game-page__mod-btn game-page__mod-btn--danger"
+                        onClick={() => handleBanAuthor(review)}
+                        disabled={moderatingId === review.id}
+                      >
+                        Ban user
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </details>
           )}
         </section>
       </div>

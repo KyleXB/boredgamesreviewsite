@@ -31,6 +31,20 @@ const reviewRepository = {
     })
   },
 
+  // ---- Moderation: act on any review by its ID ----
+  async deleteById(reviewId) {
+    const result = await prisma.review.deleteMany({ where: { id: reviewId } })
+    return result.count > 0
+  },
+
+  async clearContentById(reviewId) {
+    const result = await prisma.review.updateMany({
+      where: { id: reviewId },
+      data: { content: null },
+    })
+    return result.count > 0
+  },
+
   async deleteForUserAndGame({ userId, gameId }) {
     const result = await prisma.review.deleteMany({
       where: { userId, gameId },

@@ -1,0 +1,284 @@
+/* Enter game page – dark style matching the header and login pages */
+
+.add-game-page {
+  background: #131313;
+  color: #f2f2f2;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  min-height: 100vh;
+  padding: 32px 16px 64px;
+  box-sizing: border-box;
+}
+
+.add-game-page *,
+.add-game-page *::before,
+.add-game-page *::after {
+  box-sizing: border-box;
+}
+
+.ag-container {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.ag-header h1,
+.ag-container > h1 {
+  font-size: 26px;
+  margin: 0 0 6px;
+  color: #f2f2f2;
+}
+
+.ag-header {
+  margin-bottom: 24px;
+}
+
+.ag-muted {
+  color: #a0a0a0;
+}
+
+/* Sections */
+.ag-form fieldset {
+  border: 1px solid #3a3a3a;
+  border-radius: 8px;
+  padding: 18px 18px 6px;
+  margin: 0 0 20px;
+}
+
+.ag-form legend {
+  padding: 0 8px;
+  font-weight: 700;
+}
+
+.ag-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+.ag-field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 14px;
+  min-width: 0;
+}
+
+.ag-field-wide {
+  grid-column: 1 / -1;
+}
+
+.ag-field label,
+.ag-field > .ag-muted {
+  margin-bottom: 6px;
+}
+
+/* Inputs */
+.add-game-page input:not([type='checkbox']),
+.add-game-page textarea {
+  width: 100%;
+  background: #131313;
+  color: #f2f2f2;
+  border: 1.5px solid #bdbdbd;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font: inherit;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.add-game-page textarea {
+  resize: vertical;
+}
+
+.add-game-page input:focus,
+.add-game-page textarea:focus {
+  border-color: #ffffff;
+}
+
+.add-game-page input::placeholder,
+.add-game-page textarea::placeholder {
+  color: #777;
+}
+
+.ag-checkbox-field {
+  justify-content: flex-end;
+}
+
+.ag-checkbox-field label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  min-height: 42px;
+  margin: 0;
+}
+
+.ag-checkbox-field input {
+  width: 18px;
+  height: 18px;
+  accent-color: #ffffff;
+}
+
+/* Tag inputs */
+.ag-tag-row {
+  display: flex;
+  gap: 8px;
+}
+
+.ag-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.ag-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #bdbdbd;
+  border-radius: 999px;
+  padding: 4px 6px 4px 12px;
+}
+
+.ag-tag button {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.7;
+  padding: 0 4px;
+  font: inherit;
+}
+
+.ag-tag button:hover {
+  opacity: 1;
+}
+
+/* Base game search results */
+.ag-search-results {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  border: 1px solid #3a3a3a;
+  border-radius: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.ag-search-results button {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-bottom: 1px solid #262626;
+  color: inherit;
+  padding: 10px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ag-search-results li:last-child button {
+  border-bottom: none;
+}
+
+.ag-search-results button:hover {
+  background: #1e1e1e;
+}
+
+.ag-image-preview {
+  max-width: 200px;
+  max-height: 200px;
+  border-radius: 8px;
+  border: 1px solid #3a3a3a;
+  object-fit: contain;
+}
+
+/* Buttons */
+.ag-primary-btn,
+.ag-secondary-btn,
+.ag-small-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #131313;
+  color: #f2f2f2;
+  border: 1.5px solid #bdbdbd;
+  border-radius: 8px;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.ag-primary-btn,
+.ag-secondary-btn {
+  height: 48px;
+  padding: 0 24px;
+}
+
+.ag-small-btn {
+  padding: 0 14px;
+  flex-shrink: 0;
+}
+
+.ag-primary-btn:hover,
+.ag-secondary-btn:hover,
+.ag-small-btn:hover {
+  background: #1e1e1e;
+  border-color: #ffffff;
+}
+
+.ag-primary-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.ag-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.ag-link-btn {
+  background: none;
+  border: none;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  margin-left: 12px;
+  padding: 0;
+}
+
+/* Messages */
+.ag-notice {
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.ag-notice a {
+  color: inherit;
+}
+
+.ag-notice-success {
+  border: 1px solid #6fcf8a;
+  color: #6fcf8a;
+}
+
+.ag-notice-error {
+  border: 1px solid #e05a5a;
+  color: #e05a5a;
+}
+
+.ag-notice-warning {
+  border: 1px solid #e0b85a;
+  color: #e0b85a;
+}
+
+@media (max-width: 600px) {
+  .ag-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
