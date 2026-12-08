@@ -16,22 +16,21 @@ const API_BASE_URL = 'http://localhost:3001/api'
 // Everything lives in the URL, so searches can be bookmarked and shared.
 
 const CATEGORIES = {
-  genres:    { title: 'Genres',    label: 'Genre',    param: 'genre' },
+  genres: { title: 'Genres', label: 'Genre', param: 'genre' },
   mechanics: { title: 'Mechanics', label: 'Mechanic', param: 'mechanic' },
-  themes:    { title: 'Themes',    label: 'Theme',    param: 'theme' }
+  themes: { title: 'Themes', label: 'Theme', param: 'theme' }
 }
 
-// Header dropdown scopes: which part of a game the search text is matched against.
-// Scopes without data yet (expansions, publishers, users) show a message instead.
+// Header dropdown scopes: which part of a game (or users) the search text is matched against.
 const SCOPES = {
-  'all':         { label: 'All',         fields: (g) => [g.title, ...g.tags, ...g.genres, ...g.mechanics, ...g.themes] },
+  'all': { label: 'All', fields: (g) => [g.title, ...g.tags, ...g.genres, ...g.mechanics, ...g.themes] },
   'board-games': { label: 'Board Games', fields: (g) => [g.title] },
-  'genres':      { label: 'Genres',      fields: (g) => g.genres },
-  'mechanics':   { label: 'Mechanics',   fields: (g) => g.mechanics },
-  'themes':      { label: 'Themes',      fields: (g) => g.themes },
-  'expansions':  { label: 'Expansions',  unsupported: true },
-  'publishers':  { label: 'Publishers',  unsupported: true },
-  'users':       { label: 'Users',       unsupported: true }
+  'genres': { label: 'Genres', fields: (g) => g.genres },
+  'mechanics': { label: 'Mechanics', fields: (g) => g.mechanics },
+  'themes': { label: 'Themes', fields: (g) => g.themes },
+  'expansions': { label: 'Expansions', filter: (g) => g.isExpansion, fields: (g) => [g.title, g.baseGameTitle] },
+  'publishers': { label: 'Publishers', fields: (g) => (g.publisher ? [g.publisher] : []) },
+  'users': { label: 'Users', isUserSearch: true }
 }
 
 // Accepts ['Strategy', ...] or [{ name: 'Strategy' }, ...]
@@ -55,7 +54,10 @@ function normalizeGame(game) {
     tags: toNameList(game.tags),
     genres: toNameList(game.genres),
     mechanics: toNameList(game.mechanics),
-    themes: toNameList(game.themes)
+    themes: toNameList(game.themes),
+    isExpansion: Boolean(game.isExpansion),
+    baseGameTitle: game.baseGame?.title ?? '',
+    publisher: game.publisher ?? ''
   }
 }
 
@@ -253,13 +255,35 @@ export default function SearchPage() {
   const scopeKey = SCOPES[searchParams.get('category')] ? searchParams.get('category') : 'all'
   const scope = SCOPES[scopeKey]
 
+  const [userResults, setUserResults] = useState([])
+  const [loadingUsers, setLoadingUsers] = useState(false)
+
+  useEffect(() => {
+    if (!scope.isUserSearch) return
+    let cancelled = false
+    setLoadingUsers(true)
+    fetch(`${API_BASE_URL}/accounts/search?q=${encodeURIComponent(q)}`)
+      .then((res) => (res.ok ? res.json() : { users: [] }))
+      .then((data) => {
+        if (!cancelled) setUserResults(Array.isArray(data.users) ? data.users : [])
+      })
+      .catch(() => {
+        if (!cancelled) setUserResults([])
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingUsers(false)
+      })
+    return () => { cancelled = true }
+  }, [scope.isUserSearch, q])
+
   // From the sidebar / home page links
   const filters = Object.fromEntries(
     Object.entries(CATEGORIES).map(([key, cat]) => [key, searchParams.get(cat.param)])
   )
 
-  const sort = searchParams.get('sort') === 'rating' ? 'rating' : 'name'
-  const dir = searchParams.get('dir') ?? (sort === 'rating' ? 'desc' : 'asc')
+  const secondarySortKey = scope.isUserSearch ? 'reviews' : 'rating'
+  const sort = searchParams.get('sort') === secondarySortKey ? secondarySortKey : 'name'
+  const dir = searchParams.get('dir') ?? (sort === secondarySortKey ? 'desc' : 'asc')
 
   const buildUrl = (changes) => {
     const str = withParams(searchParams, changes).toString()
@@ -268,17 +292,18 @@ export default function SearchPage() {
 
   const paramsKey = searchParams.toString()
 
-const normalizeText = (str) =>
-  String(str ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
+  const normalizeText = (str) =>
+    String(str ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
 
   const results = useMemo(() => {
-    if (scope.unsupported) return []
+    if (scope.unsupported || scope.isUserSearch) return []
     const needle = normalizeText(q)
 
     const filtered = games.filter(game => {
+      if (scope.filter && !scope.filter(game)) return false
       // Exact sidebar filters
       for (const [key, value] of Object.entries(filters)) {
         if (value && !game[key].includes(value)) return false
@@ -296,12 +321,23 @@ const normalizeText = (str) =>
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [games, paramsKey])
 
+  const sortedUsers = useMemo(() => {
+    if (!scope.isUserSearch) return []
+    return [...userResults].sort((a, b) => {
+      const diff =
+        sort === 'reviews'
+          ? (a._count?.reviews ?? 0) - (b._count?.reviews ?? 0)
+          : (a.username || '').localeCompare(b.username || '')
+      return dir === 'asc' ? diff : -diff
+    })
+  }, [userResults, scope.isUserSearch, sort, dir])
+
   const changeSort = (newSort) => {
-    // Rating defaults to highest first, name to A–Z
-    setSearchParams(withParams(searchParams, { sort: newSort, dir: newSort === 'rating' ? 'desc' : 'asc' }))
+    // Rating / Review Count defaults to highest first, name to A–Z
+    setSearchParams(withParams(searchParams, { sort: newSort, dir: newSort === secondarySortKey ? 'desc' : 'asc' }))
   }
 
-  const directionLabel = sort === 'rating'
+  const directionLabel = sort === secondarySortKey
     ? (dir === 'desc' ? 'highest first' : 'lowest first')
     : (dir === 'asc' ? 'A to Z' : 'Z to A')
 
@@ -315,15 +351,15 @@ const normalizeText = (str) =>
   // What to show when there are no results
   const renderEmptyState = () => {
     let title, text
-    if (loading) {
-      title = 'Loading games…'
+    if (scope.isUserSearch ? loadingUsers : loading) {
+      title = scope.isUserSearch ? 'Searching users…' : 'Loading games…'
       text = ''
-    } else if (loadError) {
+    } else if (loadError && !scope.isUserSearch) {
       title = 'Could not load games'
       text = 'The server did not respond. Check that the backend is running and try again.'
-    } else if (scope.unsupported) {
-      title = `Searching ${scope.label.toLowerCase()} isn't available yet`
-      text = "Pick another category in the search bar's dropdown."
+    } else if (scope.isUserSearch) {
+      title = 'No users found'
+      text = 'Try a different username in the search bar.'
     } else {
       title = 'No games found'
       text = 'Try a different search in the bar at the top, or remove a filter.'
@@ -346,36 +382,48 @@ const normalizeText = (str) =>
   }
 
   return (
-    <div className="home-container">
+    <main className="home-container">
       <div className="home-layout">
-        {/* Left Column: Filters */}
-        <aside className="sidebar-popular search-sidebar">
-          <div className="section-header sidebar-header">
-            <h2>Filters</h2>
-          </div>
+        {/* Left Column: Filters (hidden for user search, leaving empty space) */}
+        {scope.isUserSearch ? (
+          <div aria-hidden="true" />
+        ) : (
+          <aside className="sidebar-popular search-sidebar">
+            <div className="section-header sidebar-header">
+              <h2>Filters</h2>
+            </div>
 
-          {Object.keys(CATEGORIES).map(key => (
-            <FilterBlock
-              key={key}
-              categoryKey={key}
-              items={sidebarItems[key]}
-              activeValue={filters[key]}
-              buildUrl={buildUrl}
-            />
-          ))}
-        </aside>
+            {Object.keys(CATEGORIES).map(key => (
+              <FilterBlock
+                key={key}
+                categoryKey={key}
+                items={sidebarItems[key]}
+                activeValue={filters[key]}
+                buildUrl={buildUrl}
+              />
+            ))}
+          </aside>
+        )}
 
         {/* Right Main Content Area (search text comes from the header) */}
         <section className="main-content-column">
           <div className="search-results">
             <div className="section-header search-results-header">
               <div>
-                <h2>{heading}</h2>
-                {!loading && (
-                  <span className="search-meta">
-                    {results.length} {results.length === 1 ? 'game' : 'games'}
-                    {loadingMore && ' (loading more…)'}
-                  </span>
+                <h1 style={{ fontSize: '18px', margin: 0 }}>{heading}</h1>
+                {scope.isUserSearch ? (
+                  !loadingUsers && (
+                    <span className="search-meta">
+                      {sortedUsers.length} {sortedUsers.length === 1 ? 'user' : 'users'}
+                    </span>
+                  )
+                ) : (
+                  !loading && (
+                    <span className="search-meta">
+                      {results.length} {results.length === 1 ? 'game' : 'games'}
+                      {loadingMore && ' (loading more…)'}
+                    </span>
+                  )
                 )}
               </div>
 
@@ -391,11 +439,11 @@ const normalizeText = (str) =>
                 </button>
                 <button
                   type="button"
-                  className={`search-sort-option ${sort === 'rating' ? 'active' : ''}`}
-                  onClick={() => changeSort('rating')}
-                  aria-pressed={sort === 'rating'}
+                  className={`search-sort-option ${sort === secondarySortKey ? 'active' : ''}`}
+                  onClick={() => changeSort(secondarySortKey)}
+                  aria-pressed={sort === secondarySortKey}
                 >
-                  Rating
+                  {scope.isUserSearch ? 'Review Count' : 'Rating'}
                 </button>
                 <button
                   type="button"
@@ -439,14 +487,40 @@ const normalizeText = (str) =>
               </div>
             )}
 
-            {results.length > 0 ? (
+            {scope.isUserSearch ? (
+              sortedUsers.length > 0 ? (
+                <div className="popular-list">
+                  {sortedUsers.map((u) => {
+                    const reviewCount = u._count?.reviews ?? 0
+                    const statusCount = u._count?.gameStatuses ?? 0
+                    return (
+                      <div key={u.id} className="popular-item-card">
+                        <div className="popular-main-link">
+                          <div className="popular-main-info">
+                            <span className="popular-name">
+                              {u.username}
+                              {u.role && u.role !== 'USER' ? ` (${u.role})` : ''}
+                            </span>
+                            <span className="search-meta">
+                              {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'} · {statusCount} {statusCount === 1 ? 'game' : 'games'}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              ) : (
+                renderEmptyState()
+              )
+            ) : results.length > 0 ? (
               <div className="popular-list">
                 {results.map(game => {
                   // Same splash background as the home page's popular list
                   const splashStyle = game.image
                     ? {
-                        backgroundImage: `linear-gradient(to right, rgba(15, 23, 42, 0.90) 0%, rgba(26, 34, 52, 0.72) 100%), url("${game.image}")`
-                      }
+                      backgroundImage: `linear-gradient(to right, rgba(15, 23, 42, 0.90) 0%, rgba(26, 34, 52, 0.72) 100%), url("${game.image}")`
+                    }
                     : {}
                   const tags = (game.genres.length > 0 ? game.genres : game.tags).slice(0, 3)
                   const meta = [game.year, game.players && `${game.players} players`].filter(Boolean).join(' · ')
@@ -492,6 +566,6 @@ const normalizeText = (str) =>
           </div>
         </section>
       </div>
-    </div>
+    </main>
   )
 }

@@ -1,9 +1,20 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useLocation, useSearchParams } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import './Header.css'
 
 const CATEGORY_VALUES = ['all', 'board-games', 'expansions', 'publishers', 'genres', 'mechanics', 'themes', 'users']
+
+const CATEGORY_PLACEHOLDERS = {
+  'all': 'Search for Board Games...',
+  'board-games': 'Search for Board Games...',
+  'expansions': 'Search for Expansions...',
+  'publishers': 'Search for Publishers...',
+  'genres': 'Search for Genres...',
+  'mechanics': 'Search for Mechanics...',
+  'themes': 'Search for Themes...',
+  'users': 'Search for Users...'
+}
 
 export default function Header() {
   const { user, isAuthenticated, logout } = useAuth()
@@ -12,7 +23,8 @@ export default function Header() {
   const navigate = useNavigate()
   const location = useLocation()
   const [searchParams] = useSearchParams()
-  
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
+  const userMenuRef = useRef(null)
 
   // On the search page, show the current search in the bar
   // (e.g. after following a link from the home page, or pressing Back)
@@ -22,6 +34,34 @@ export default function Header() {
     setCategory(CATEGORY_VALUES.includes(urlCategory) ? urlCategory : 'all')
     setQuery(searchParams.get('q') ?? '')
   }, [location.pathname, searchParams])
+
+  useEffect(() => {
+    if (!userMenuOpen) return
+
+    function handlePointerDown(event) {
+      if (!userMenuRef.current?.contains(event.target)) {
+        setUserMenuOpen(false)
+      }
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        setUserMenuOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [userMenuOpen])
+
+  useEffect(() => {
+    setUserMenuOpen(false)
+  }, [location.pathname])
 
   const handleSearch = (e) => {
     e.preventDefault()
@@ -64,7 +104,7 @@ export default function Header() {
         <input
           type="text"
           className="search-input"
-          placeholder="Search for Board Games..."
+          placeholder={CATEGORY_PLACEHOLDERS[category] || 'Search for Board Games...'}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           aria-label="Search input"
@@ -74,38 +114,62 @@ export default function Header() {
       {/* Right Auth Links / User Menu */}
       <div className="header-auth">
         {isAuthenticated && user ? (
-            <div className="user-profile-menu">
-              <button
-                type="button"
-                onClick={() => {
-                  logout()
-                  navigate('/')
-                }}
-                className="auth-btn auth-logout"
-              >
-                Logout
-              </button>
-              <Link
-                to="/profile"
-                className="username-badge"
-                style={{ textDecoration: 'none' }}
-                title={`View profile (${user.email})`}
-              >
-                {user.username}
-                {user.role && user.role !== 'USER' && (
-                  <span className="role-tag">{user.role}</span>
-                )}
-              </Link>
-            </div>
-            ) : (
-            <>
-              <Link to="/register" className="auth-btn auth-register">
-                Register
-              </Link>
-              <Link to="/login" className="auth-btn auth-login">
-                Login
-              </Link>
-            </>
+          <div className="user-profile-menu" ref={userMenuRef}>
+            <button
+              type="button"
+              className="username-badge"
+              onClick={() => setUserMenuOpen((open) => !open)}
+              aria-expanded={userMenuOpen}
+              aria-haspopup="menu"
+            >
+              {user.username}
+              {user.role && user.role !== 'USER' && (
+                <span className="role-tag">{user.role}</span>
+              )}
+              <span className="user-menu-chevron" aria-hidden="true" />
+            </button>
+
+            {userMenuOpen && (
+              <div className="user-menu-dropdown" role="menu">
+                <Link
+                  to="/profile"
+                  role="menuitem"
+                  onClick={() => setUserMenuOpen(false)}
+                >
+                  Profile
+                </Link>
+
+                <Link
+                  to="/request-game"
+                  role="menuitem"
+                  onClick={() => setUserMenuOpen(false)}
+                >
+                  Request a game
+                </Link>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setUserMenuOpen(false)
+                    logout()
+                    navigate('/')
+                  }}
+                >
+                  Log out
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <>
+            <Link to="/register" className="auth-btn auth-register">
+              Register
+            </Link>
+            <Link to="/login" className="auth-btn auth-login">
+              Login
+            </Link>
+          </>
         )}
           </div>
     </header>

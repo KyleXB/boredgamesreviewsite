@@ -1,0 +1,391 @@
+.profile-page {
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  padding: 28px 24px 60px;
+  color: #f2f2f2;
+}
+
+.profile-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.profile-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+
+.profile-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.profile-right {
+  display: flex;
+  min-width: 0;
+}
+
+.profile-reviews-panel {
+  width: 100%;
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.profile-review-card {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 12px 14px;
+  background: #11151c;
+  border: 1px solid #262d3d;
+  border-radius: 6px;
+}
+
+.profile-review-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.profile-review-game {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 14px;
+  color: #f8fafc;
+  text-decoration: none;
+}
+
+.profile-review-game:hover {
+  text-decoration: underline;
+}
+
+.profile-review-rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.profile-review-score {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.profile-review-content {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+@media (max-width: 800px) {
+  .profile-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.profile-header h1 {
+  margin: 0 0 4px;
+  font-size: 26px;
+}
+
+.profile-muted {
+  color: #9ca3af;
+  font-size: 14px;
+  margin: 0 0 14px;
+}
+
+.profile-error {
+  color: #f87171;
+  font-size: 14px;
+  margin: 8px 0 12px;
+}
+
+.profile-section {
+  min-width: 0;
+  background: #181c24;
+  border: 1px solid #2a3140;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.profile-section h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+.status-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid #2a3140;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+
+.status-tab {
+  background: transparent;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.status-tab:hover {
+  border-color: #94a3b8;
+  color: #ffffff;
+}
+
+.status-tab.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.status-game-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.status-game-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #11151c;
+  border: 1px solid #262d3d;
+  border-radius: 6px;
+}
+
+.status-game-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+  flex: 1;
+}
+
+.status-game-link:hover .status-game-title {
+  text-decoration: underline;
+}
+
+.status-game-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.status-game-info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.status-game-title {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 14px;
+  color: #f8fafc;
+}
+
+.status-game-year {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.status-game-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.status-ipo-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-ipo-btn {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: #94a3b8;
+  border: 1px solid #475569;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.status-ipo-btn:hover:not(:disabled) {
+  border-color: #cbd5e1;
+  color: #ffffff;
+}
+
+.status-ipo-btn.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.status-ipo-btn.locked,
+.status-ipo-btn:disabled {
+  background: #334155;
+  border-color: #475569;
+  color: #9ca3af;
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.status-select {
+  background: #1e2430;
+  color: #f2f2f2;
+  border: 1px solid #3b4456;
+  border-radius: 4px;
+  padding: 5px 8px;
+  font-size: 13px;
+}
+
+.status-remove-btn,
+.profile-btn-secondary {
+  background: transparent;
+  color: #cbd5e1;
+  border: 1px solid #475569;
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.status-remove-btn:hover,
+.profile-btn-secondary:hover {
+  border-color: #94a3b8;
+  color: #ffffff;
+}
+
+.profile-btn {
+  display: inline-block;
+  padding: 8px 16px;
+  background: #2563eb;
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.danger-zone {
+  border-color: #5c2323;
+}
+
+.danger-btn {
+  background: #b91c1c;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.danger-btn:hover:not(:disabled) {
+  background: #dc2626;
+}
+
+.danger-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.delete-confirm-box {
+  margin-top: 8px;
+  padding: 12px;
+  background: rgba(185, 28, 28, 0.12);
+  border: 1px solid #7f1d1d;
+  border-radius: 6px;
+}
+
+.delete-confirm-text {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: #fca5a5;
+}
+
+.delete-confirm-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.profile-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.profile-pagination__button {
+  min-width: 36px;
+  padding: 8px 12px;
+  border: 1px solid #777;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.profile-pagination__button[aria-current='page'] {
+  border-color: currentColor;
+  background: #292929;
+  font-weight: 700;
+}
+
+.profile-pagination__button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

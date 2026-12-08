@@ -50,6 +50,27 @@ export default function GamePage() {
   const { user, token } = useAuth()
   const isLoggedIn = Boolean(user && token)
   const [isSavingReview, setIsSavingReview] = useState(false)
+  const [gameStatuses, setGameStatuses] = useState([])
+
+  useEffect(() => {
+    if (!isLoggedIn || !game?.id) {
+      setGameStatuses([])
+      return
+    }
+    fetch('http://localhost:3001/api/accounts/me/statuses', {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((list) => {
+        if (Array.isArray(list)) {
+          const matching = list
+            .filter((item) => item.gameId === game.id)
+            .map((item) => item.status)
+          setGameStatuses(matching)
+        }
+      })
+      .catch(() => {})
+  }, [isLoggedIn, token, game?.id])
   const [reviewError, setReviewError] = useState('')
   const [reviewSort, setReviewSort] = useState('date')
   const [currentReviewPage, setCurrentReviewPage] = useState(1)
@@ -414,8 +435,9 @@ export default function GamePage() {
         </div>
 
         <div className="game-ratings">
-          <div>
-            <span>Your rating</span>
+          <div className="game-ratings__left">
+            <div>
+              <span>Your rating</span>
               <div
                 className="game-stars"
                 aria-label={
@@ -428,32 +450,99 @@ export default function GamePage() {
                 <strong>{userRating ? `${userRating.toFixed(1)}/5` : '—/5'}</strong>
               </div>
             </div>
-          </div>
 
-          <div
-            className="game-page__review-button-wrap"
-            tabIndex={isLoggedIn ? undefined : 0}
-            aria-describedby={!isLoggedIn ? 'review-login-tooltip' : undefined}
-          >
-            <button
-              type="button"
-              className="game-page__review-button"
-              onClick={openReviewModal}
-              disabled={!isLoggedIn}
+            <div
+              className="game-page__review-button-wrap"
+              tabIndex={isLoggedIn ? undefined : 0}
+              aria-describedby={!isLoggedIn ? 'review-login-tooltip' : undefined}
             >
-              {hasReviewed ? 'Edit your review' : 'Write a review'}
-            </button>
-
-            {!isLoggedIn && (
-              <span
-                className="game-page__review-tooltip"
-                id="review-login-tooltip"
-                role="tooltip"
+              <button
+                type="button"
+                className="game-page__review-button"
+                onClick={openReviewModal}
+                disabled={!isLoggedIn}
               >
-                Please log in to save a review.
-              </span>
-            )}
+                {hasReviewed ? 'Edit your review' : 'Write a review'}
+              </button>
+
+              {!isLoggedIn && (
+                <span
+                  className="game-page__review-tooltip"
+                  id="review-login-tooltip"
+                  role="tooltip"
+                >
+                  Please log in to save a review.
+                </span>
+              )}
+            </div>
           </div>
+
+          <div className="game-statuses" aria-label="Game status checkboxes">
+            {[
+              { key: 'WISHLIST', label: 'Interested' },
+              { key: 'PLAYED', label: 'Played' },
+              { key: 'OWNED', label: 'Owned' }
+            ].map(({ key, label }) => {
+              const isPlayedLocked = key === 'PLAYED' && hasReviewed
+              const isDisabled = !isLoggedIn || isPlayedLocked
+              const isChecked = gameStatuses.includes(key) || (key === 'PLAYED' && hasReviewed)
+
+              return (
+                <label
+                  key={key}
+                  className={`game-status-checkbox ${isDisabled ? 'disabled' : ''}`}
+                  title={
+                    !isLoggedIn
+                      ? 'Please log in to set game status.'
+                      : isPlayedLocked
+                        ? 'Delete your review before removing from Played.'
+                        : undefined
+                  }
+                >
+                  <input
+                    type="checkbox"
+                    checked={isChecked}
+                    disabled={isDisabled}
+                    onChange={async () => {
+                      if (isDisabled || !game?.id) return
+                      const currentlyChecked = gameStatuses.includes(key)
+                      try {
+                        let res
+                        if (currentlyChecked) {
+                          res = await fetch(
+                            `http://localhost:3001/api/accounts/me/statuses/${game.id}?status=${key}`,
+                            {
+                              method: 'DELETE',
+                              headers: { Authorization: `Bearer ${token}` }
+                            }
+                          )
+                          if (res.ok) {
+                            setGameStatuses((prev) => prev.filter((s) => s !== key))
+                          }
+                        } else {
+                          res = await fetch(`http://localhost:3001/api/accounts/me/statuses/${game.id}`, {
+                            method: 'PUT',
+                            headers: {
+                              'Content-Type': 'application/json',
+                              Authorization: `Bearer ${token}`
+                            },
+                            body: JSON.stringify({ status: key })
+                          })
+                          if (res.ok) {
+                            setGameStatuses((prev) => (prev.includes(key) ? prev : [...prev, key]))
+                          }
+                        }
+                      } catch (err) {
+                        console.error('Failed to update game status:', err)
+                      }
+                    }}
+                  />
+                  <span>{label}</span>
+                </label>
+              )
+            })}
+          </div>
+        </div>
       </div>
 
       <div className="game-page__details">
@@ -517,7 +606,7 @@ export default function GamePage() {
 
         <section className="game-page__tags" aria-label="Game categories and tags">
           {[
-            { label: 'Categories', category: 'genres', items: game.genres },
+            { label: 'Genres', category: 'genres', items: game.genres },
             { label: 'Mechanics', category: 'mechanics', items: game.mechanics },
           ]
             .filter(({ items }) => items?.length)
@@ -541,10 +630,33 @@ export default function GamePage() {
         </section>
 
         <section className="game-page__expansions">
-          <h2>Expansions</h2>
+          <h2>{game.isExpansion ? 'Base Game' : 'Expansions'}</h2>
 
           <div className="game-page__expansion-list">
-            {game.expansions?.length ? (
+            {game.isExpansion ? (
+              game.baseGame ? (
+                <Link
+                  to={`/game/${game.baseGame.id}`}
+                  className="game-page__expansion-card"
+                >
+                  {game.baseGame.image || game.baseGame.thumbnail ? (
+                    <img
+                      className="game-page__expansion-image"
+                      src={game.baseGame.image || game.baseGame.thumbnail}
+                      alt={game.baseGame.title}
+                    />
+                  ) : (
+                    <span className="game-page__expansion-image game-page__expansion-image--placeholder">
+                      No image
+                    </span>
+                  )}
+
+                  <span className="game-page__expansion-title">{game.baseGame.title}</span>
+                </Link>
+              ) : (
+                <p>Base game not listed.</p>
+              )
+            ) : game.expansions?.length ? (
               game.expansions.map((expansion) => (
                 <Link
                   key={expansion.id}

@@ -12,6 +12,12 @@ const gameRepository = {
         genres: true,
         mechanics: true,
         themes: true,
+        baseGame: {
+          select: { id: true, title: true }
+        },
+        reviews: {
+          select: { rating: true }
+        },
         _count: {
           select: { reviews: true }
         }
@@ -108,22 +114,32 @@ const gameRepository = {
     })
   },
 
-  // Get games for Popular This Week
+  // Popular games: all reviewed games + fallback unreviewed games up to limit
   async getPopularGames(limit = 10) {
-    // For now: fetch games that have cover art, including genres and reviews
-    const totalCount = await prisma.game.count({ where: { image: { not: null } } })
-    const skip = Math.max(0, Math.floor(Math.random() * Math.max(1, totalCount - limit)))
-    
-    return await prisma.game.findMany({
-      where: { image: { not: null } },
-      skip,
-      take: limit,
-      include: {
-        genres: { take: 2, select: { name: true } },
-        mechanics: { take: 2, select: { name: true } },
-        reviews: { select: { rating: true } }
-      }
+    const include = {
+      genres: { take: 2, select: { name: true } },
+      mechanics: { take: 2, select: { name: true } },
+      reviews: { select: { rating: true } }
+    }
+
+    const reviewed = await prisma.game.findMany({
+      where: { reviews: { some: {} } },
+      include
     })
+
+    if (reviewed.length >= limit) {
+      return reviewed
+    }
+
+    const needed = limit - reviewed.length
+    const unreviewed = await prisma.game.findMany({
+      where: { reviews: { none: {} }, image: { not: null } },
+      take: needed,
+      orderBy: { title: 'asc' },
+      include
+    })
+
+    return [...reviewed, ...unreviewed]
   },
 
   // Get random games with images for recommendations placeholder
@@ -280,7 +296,7 @@ const gameRepository = {
         OR: orConditions
       },
       take,
-      orderBy: { averageRating: 'desc' },
+      orderBy: { reviews: { _count: 'desc' } },
       include: {
         genres: true,
         mechanics: true,

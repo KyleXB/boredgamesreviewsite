@@ -12,22 +12,8 @@ const API_BASE_URL = 'http://localhost:3001/api'
 const searchFilterUrl = (param, value) => `/search?${param}=${encodeURIComponent(value)}`
 
 export default function HomePage() {
-  const { isAuthenticated, user } = useAuth()
-
-  // Actual view from the real login state ('guest' | 'user' | 'moderator').
-  // Roles come from the User.role column: "USER", "MODERATOR", "ADMIN".
-  const actualRole = (user?.role ?? '').toUpperCase()
-  const actualView = !isAuthenticated
-    ? 'guest'
-    : (actualRole === 'MODERATOR' || actualRole === 'ADMIN') ? 'moderator' : 'user'
-
-  // Independent preview override (null = match the actual login state)
-  const [previewView, setPreviewView] = useState(null)
-  const currentView = previewView ?? actualView
-  const userLoggedIn = currentView !== 'guest'
-  const isModeratorView = currentView === 'moderator'
-
-  const VIEW_LABELS = { guest: 'Guest View', user: 'Logged In View', moderator: 'Moderator View' }
+  const { isAuthenticated, token } = useAuth()
+  const userLoggedIn = isAuthenticated
 
   // Independent alphabetical sorting state for each category (starting at 'asc' = A-Z)
   const [genreSort, setGenreSort] = useState('asc')
@@ -68,22 +54,34 @@ export default function HomePage() {
     }
 
     async function fetchHomeData() {
-      setLoading(true)
-      setLoadError('')
+      try {
+        const recHeaders = token ? { Authorization: `Bearer ${token}` } : {}
+        const [popRes, recRes, catRes] = await Promise.all([
+          fetch(`${API_BASE_URL}/games/popular`),
+          fetch(`${API_BASE_URL}/recommendations`, { headers: recHeaders }),
+          fetch(`${API_BASE_URL}/games/categories`)
+        ])
 
-      const [pop, rec, cat] = await Promise.allSettled([
-        getJson('/games/popular'),
-        getJson('/recommendations'),
-        getJson('/games/categories')
-      ])
-      if (cancelled) return
+        if (popRes.ok) {
+          const popData = await popRes.json()
+          setPopularGames(popData)
+        }
 
-      if (pop.status === 'fulfilled') setPopularGames(pop.value)
-      if (rec.status === 'fulfilled') setRecommendedGames(rec.value)
-      if (cat.status === 'fulfilled') {
-        setRawGenres(cat.value.genres || [])
-        setRawMechanics(cat.value.mechanics || [])
-        setRawThemes(cat.value.themes || [])
+        if (recRes.ok) {
+          const recData = await recRes.json()
+          setRecommendedGames(recData)
+        }
+
+        if (catRes.ok) {
+          const catData = await catRes.json()
+          setRawGenres(catData.genres || [])
+          setRawMechanics(catData.mechanics || [])
+          setRawThemes(catData.themes || [])
+        }
+      } catch (err) {
+        console.warn('Could not load live backend data:', err)
+      } finally {
+        setLoading(false)
       }
 
       const failed = [pop, rec, cat].filter(r => r.status === 'rejected')
@@ -101,8 +99,7 @@ export default function HomePage() {
     }
 
     fetchHomeData()
-    return () => { cancelled = true }
-  }, [reloadKey])
+  }, [token])
 
   // Sorted items based on current sort direction (asc: A-Z, desc: Z-A)
   const sortedGenres = useMemo(() => {
@@ -130,60 +127,13 @@ export default function HomePage() {
   }, [rawThemes, themeSort])
 
   return (
-    <div className="home-container">
-      {/* Dev toggles to preview guest, logged-in and moderator views */}
-      <div className="auth-status-bar">
-        <span>Preview Mode: <strong>{VIEW_LABELS[currentView]}</strong></span>
-        <div className="auth-toggle-group" style={{ display: 'flex', gap: '8px' }}>
-          <button 
-            type="button" 
-            onClick={() => setPreviewView(userLoggedIn ? 'guest' : 'user')}
-            className="auth-toggle-btn"
-          >
-            Switch to {userLoggedIn ? 'Guest View' : 'Logged In View'}
-          </button>
-          <button 
-            type="button" 
-            onClick={() => setPreviewView(isModeratorView ? 'user' : 'moderator')}
-            className="auth-toggle-btn"
-          >
-            {isModeratorView ? 'Exit Moderator View' : 'Switch to Moderator View'}
-          </button>
-          {/* Moderator tool: manually add a game profile to the database */}
-          {isModeratorView && (
-            <Link to="/moderation/add-game" className="auth-toggle-btn">
-              Enter game
-            </Link>
-          )}
-          {/* Moderator tool: ban or unban accounts */}
-          {isModeratorView && (
-            <Link to="/moderation/users" className="auth-toggle-btn">
-              Manage users
-            </Link>
-          )}
-        </div>
-      </div>
-
-      {/* Shown when the backend can't be reached or a request fails */}
-      {loadError && (
-        <div className="home-load-error" role="alert">
-          <span>{loadError}</span>
-          <button
-            type="button"
-            className="auth-toggle-btn"
-            onClick={() => setReloadKey(k => k + 1)}
-            disabled={loading}
-          >
-            {loading ? 'Loading…' : 'Retry'}
-          </button>
-        </div>
-      )}
-
+    <main className="home-container">
+      <h1 className="sr-only">Bored Games — Discover and Review Board Games</h1>
       <div className="home-layout">
         {/* Left Column: Popular This Week */}
         <aside className="sidebar-popular">
           <div className="section-header sidebar-header">
-            <h2>Popular This Week</h2>
+            <h2>Popular</h2>
           </div>
 
           <div className="popular-list">
@@ -245,11 +195,21 @@ export default function HomePage() {
             <div className="section-header rec-header">
               <div className="header-title-with-info">
                 <h2>Your Board Game Recommendations</h2>
-                <span 
-                  className="info-bubble" 
-                  title="Personalized recommendations based on games you have played, rated, or added to your collection."
-                >
-                  ?
+                <span className="info-bubble-wrap">
+                  <button
+                    type="button"
+                    className="info-bubble"
+                    aria-label="About recommendations"
+                    aria-describedby="rec-info-tooltip"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') e.currentTarget.blur()
+                    }}
+                  >
+                    ?
+                  </button>
+                  <span id="rec-info-tooltip" role="tooltip" className="info-tooltip">
+                    Recommendations are based on games you&apos;ve reviewed positively and games you have a status assigned to on your profile. If you don&apos;t have any reviews or games with an assigned status, make some!
+                  </span>
                 </span>
               </div>
               {userLoggedIn && (
@@ -402,6 +362,6 @@ export default function HomePage() {
           </div>
         </section>
       </div>
-    </div>
+    </main>
   )
 }

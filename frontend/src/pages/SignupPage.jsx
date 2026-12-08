@@ -105,7 +105,7 @@ export default function SignupPage() {
   const submitLabel = asModerator ? 'Create moderator account' : 'Create account'
 
   return (
-    <div className="auth-page">
+    <main className="auth-page">
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
         <div className="auth-field">
           <label htmlFor="email">E-mail</label>
@@ -133,7 +133,25 @@ export default function SignupPage() {
         </div>
 
         <div className="auth-field">
-          <label htmlFor="password">Password</label>
+          <div className="auth-label-row">
+            <label htmlFor="password">Password</label>
+            <span className="info-bubble-wrap">
+              <button
+                type="button"
+                className="info-bubble"
+                aria-label="Password requirements"
+                aria-describedby="password-guidelines-tooltip"
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') e.currentTarget.blur()
+                }}
+              >
+                ?
+              </button>
+              <span id="password-guidelines-tooltip" role="tooltip" className="info-tooltip">
+                {PASSWORD_GUIDELINES}
+              </span>
+            </span>
+          </div>
           <input
             type="password"
             id="password"
@@ -185,6 +203,6 @@ export default function SignupPage() {
 
         <p className={`auth-message ${message.type}`} role="status">{message.text}</p>
       </form>
-    </div>
+    </main>
   )
 }

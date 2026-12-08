@@ -51,7 +51,9 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="auth-page">
+    <main className="auth-page">
+      
+
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
         <div className="auth-field">
           <label htmlFor="email">E-mail</label>
@@ -79,6 +81,6 @@ export default function ForgotPasswordPage() {
 
         <p className={`auth-message ${message.type}`} role="status">{message.text}</p>
       </form>
-    </div>
+    </main>
   )
 }

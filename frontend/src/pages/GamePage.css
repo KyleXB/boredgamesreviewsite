@@ -6,8 +6,7 @@
   display: flex;
   flex-direction: row;
   align-items: flex-start;
-  gap: 72px;
-  overflow-x: clip;
+  gap: 32px;
   text-align: left;
 }
 
@@ -19,17 +18,21 @@
   flex: 0 0 350px;
   flex-direction: column;
   align-items: center;
-  margin-left: 48px;
+  margin-left: 16px;
   margin-top: 16px;
 }
 
 .game-page__details {
-  flex: 1 0 1000px;
-  min-width: 1000px;
+  flex: 1 0 0;
+  min-width: 300px;
 }
 
 .game-page__title {
-  min-width: 0;
+  flex: 0 1 auto;
+  min-width: min-content;
+  max-width: 100%;
+  overflow-wrap: normal;
+  word-break: normal;
   font-size: 3rem;
   line-height: 1.1;
 }
@@ -37,7 +40,7 @@
 .game-page__title-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: last baseline;
   gap: 12px;
 }
 
@@ -54,10 +57,10 @@
 
 .game-page__heading {
   display: flex;
-  flex: 1 1 500px;
-  align-items: baseline;
+  flex: 1 1 max-content;
+  align-items:last baseline;
   gap: 12px;
-  min-width: 0;
+  max-width: 100%;
 }
 
 .game-image {
@@ -128,20 +131,58 @@
 
 .game-ratings {
   display: flex;
-  gap: 32px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 40px;
   margin-top: 24px;
 }
 
-.game-ratings > div {
+.game-ratings__left {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
   width: max-content;
   align-items: stretch;
 }
 
-.game-ratings > div > span {
+.game-ratings__left > div > span {
+  display: block;
   text-align: center;
+  margin-bottom: 6px;
+}
+
+.game-statuses {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.game-status-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #e5e7eb;
+  cursor: pointer;
+  user-select: none;
+}
+
+.game-status-checkbox input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+.game-status-checkbox.disabled {
+  color: #6b7280;
+  cursor: not-allowed;
+}
+
+.game-status-checkbox.disabled input[type="checkbox"] {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .game-stars {
@@ -155,9 +196,8 @@
 }
 
 .game-page__review-button-wrap {
-  position: relative;
-  display: inline-flex;
-  margin-top: 20px;
+  align-self: center;
+  margin-top: 10px;
 }
 
 .game-page__review-button {
@@ -299,25 +339,44 @@
 
 .game-page__tag-group {
   display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .game-page__tag-label {
-  min-width: 110px;
+  flex: 0 0 110px;
   color: #aaa;
   font-size: 0.75rem;
   text-transform: uppercase;
 }
 
+/* Single row of tags; scrolls horizontally when there are too many */
 .game-page__tag-list {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #555 transparent;
+}
+
+.game-page__tag-list::-webkit-scrollbar {
+  height: 6px;
+}
+
+.game-page__tag-list::-webkit-scrollbar-thumb {
+  background: #555;
+  border-radius: 999px;
 }
 
 .game-page__tag {
+  flex: 0 0 auto;
+  white-space: nowrap;
   padding: 4px 8px;
   border: 1px solid #777;
   border-radius: 999px;
@@ -774,4 +833,35 @@
 .game-page__mod-ratings time {
   color: #aaa;
   font-size: 0.85rem;
+}
+@media (max-width: 760px) {
+  .game-page {
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .game-page__media {
+    position: static;
+    align-self: center;
+    width: min(350px, 100%);
+    flex: 0 1 auto;
+  }
+
+  .game-page__details {
+    width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .game-page__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .game-ratings {
+    flex-wrap: wrap;
+  }
+
+  .game-ratings__left {
+    width: auto;
+    max-width: 100%;
+  }
 }
