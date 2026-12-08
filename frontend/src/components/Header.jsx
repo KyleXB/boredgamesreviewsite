@@ -83,6 +83,14 @@ export default function Header() {
         <Link to="/" className="brand-logo" aria-label="Bored Games Home">
           BG
         </Link>
+        <span className="brand-divider" aria-hidden="true" />
+        <a
+          href="https://boardgamegeek.com/"
+          className="bgg-logo-link"
+          aria-label="Visit BoardGameGeek"
+        >
+          <img src="/powered-by-bgg.png" alt="BoardGameGeek" className="bgg-logo" />
+        </a>
       </div>
 
       {/* Center/Right Search Bar with Category Dropdown */}

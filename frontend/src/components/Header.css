@@ -32,6 +32,37 @@
   white-space: nowrap;
 }
 
+.brand-divider {
+  width: 1px;
+  height: 28px;
+  margin: 0 10px;
+  background-color: #4b5563;
+}
+
+.bgg-logo-link {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.bgg-logo {
+  display: block;
+  width: 92px;
+  height: auto;
+  transition: opacity 0.15s ease;
+}
+
+.bgg-logo-link:hover .bgg-logo,
+.bgg-logo-link:focus-visible .bgg-logo {
+  opacity: 0.8;
+}
+
+.bgg-logo-link:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 3px;
+}
+
 /* Search bar with attached dropdown: grows, shrinks, and clips cleanly */
 .header-search-form {
   display: flex;
@@ -236,6 +267,15 @@
 
   .brand-logo {
     font-size: 22px;
+  }
+
+  .brand-divider {
+    height: 24px;
+    margin: 0 6px;
+  }
+
+  .bgg-logo {
+    width: 76px;
   }
 
   .auth-btn {
