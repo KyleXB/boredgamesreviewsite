@@ -59,25 +59,37 @@ const gameRepository = {
   },
 
   // Search games by title or publisher
-  // Accent-insensitive search by title or publisher
   async search(query) {
-    const normalize = (str) =>
-      String(str ?? '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
+    const needle = String(query ?? '').trim()
+    if (!needle) return []
 
-    const needle = normalize(query)
-    const candidates = await prisma.game.findMany({
-      include: {
-        genres: true,
-        mechanics: true
+    // Let SQLite find matches instead of loading the whole catalog and filtering
+    // hydrated Prisma objects in Node. Select only fields used by the search UI.
+    return prisma.game.findMany({
+      where: {
+        OR: [
+          { title: { contains: needle } },
+          { publisher: { contains: needle } }
+        ]
+      },
+      take: 20,
+      orderBy: { title: 'asc' },
+      select: {
+        id: true,
+        title: true,
+        publisher: true,
+        yearPublished: true,
+        minPlayers: true,
+        maxPlayers: true,
+        image: true,
+        isExpansion: true,
+        baseGame: { select: { title: true } },
+        genres: { select: { name: true } },
+        mechanics: { select: { name: true } },
+        themes: { select: { name: true } },
+        reviews: { select: { rating: true } }
       }
     })
-
-    return candidates
-      .filter((g) => normalize(g.title).includes(needle) || normalize(g.publisher).includes(needle))
-      .slice(0, 20)
   },
 
   // Category counts for landing page
