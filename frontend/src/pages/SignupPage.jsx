@@ -11,13 +11,11 @@ const PASSWORD_GUIDELINES = 'At least 8 characters, at least one number, and at 
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 
 // Creates the account in the database via the backend.
-// A moderator code (set as MODERATOR_SIGNUP_CODE in the backend's .env)
-// makes the new account a moderator.
-async function createAccount({ email, username, password, moderatorCode }) {
+async function createAccount({ email, username, password }) {
   const res = await fetch(`${API_BASE_URL}/accounts/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, username, password, ...(moderatorCode ? { moderatorCode } : {}) })
+    body: JSON.stringify({ email, username, password })
   })
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(data.error || 'Could not create account.')
@@ -31,8 +29,6 @@ export default function SignupPage() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
-  const [asModerator, setAsModerator] = useState(false)
-  const [moderatorCode, setModeratorCode] = useState('')
   const [invalid, setInvalid] = useState({})
   const [message, setMessage] = useState({ text: '', type: '' })
   const [loading, setLoading] = useState(false)
@@ -50,12 +46,6 @@ export default function SignupPage() {
     setMessage({ text, type: 'error' })
   }
 
-  const toggleModerator = () => {
-    setAsModerator((prev) => !prev)
-    setModeratorCode('')
-    clearError('moderatorCode')
-  }
-
   const handleSubmit = async (e) => {
     e.preventDefault()
     const trimmedEmail = email.trim()
@@ -68,31 +58,24 @@ export default function SignupPage() {
       return fail('password', `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`)
     if (!confirm) return fail('confirm', 'Please repeat your password.')
     if (password !== confirm) return fail('confirm', 'The passwords do not match.')
-    if (asModerator && !moderatorCode.trim()) return fail('moderatorCode', 'Please enter the moderator code.')
 
     setLoading(true)
     try {
-      const { user } = await createAccount({
+      await createAccount({
         email: trimmedEmail,
         username: trimmedUsername,
-        password,
-        moderatorCode: asModerator ? moderatorCode.trim() : undefined
+        password
       })
-      const roleText = user?.role === 'MODERATOR' ? ' as a moderator' : ''
-      setMessage({ text: `Account created${roleText}. You can now log in.`, type: 'success' })
+      setMessage({ text: `Account created. You can now log in.`, type: 'success' })
       setEmail('')
       setUsername('')
       setPassword('')
       setConfirm('')
-      setModeratorCode('')
-      setAsModerator(false)
     } catch (err) {
       const text = err.message === 'Failed to fetch'
-        ? 'The server did not respond. Check that the backend is running.'
-        : err.message
+        ? 'The server did not respond.' : err.message
       // Point at the field the server complained about
-      const field = /moderator/i.test(text) ? 'moderatorCode'
-        : /username/i.test(text) ? 'username'
+      const field = /username/i.test(text) ? 'username'
         : /email/i.test(text) ? 'email'
         : /password/i.test(text) ? 'password'
         : null
@@ -104,7 +87,6 @@ export default function SignupPage() {
   }
 
   const confirmClass = invalid.confirm ? 'invalid' : passwordsMatch ? 'valid' : ''
-  const submitLabel = asModerator ? 'Create moderator account' : 'Create account'
 
   return (
     <main className="auth-page">
@@ -176,30 +158,13 @@ export default function SignupPage() {
           />
         </div>
 
-        {asModerator && (
-          <div className="auth-field">
-            <label htmlFor="moderatorCode">Moderator code</label>
-            <input
-              type="password"
-              id="moderatorCode"
-              autoComplete="off"
-              value={moderatorCode}
-              className={invalid.moderatorCode ? 'invalid' : ''}
-              onChange={(e) => { setModeratorCode(e.target.value); clearError('moderatorCode') }}
-            />
-          </div>
-        )}
-
         <button type="submit" className="auth-primary-btn" disabled={loading}>
-          {loading ? 'Creating…' : submitLabel}
+          {loading ? 'Creating…' : 'Create account'}
         </button>
 
         <div className="auth-secondary">
           <button type="button" onClick={() => navigate('/login')}>
             Already have an account
-          </button>
-          <button type="button" onClick={toggleModerator} aria-pressed={asModerator}>
-            {asModerator ? 'Register as regular user' : 'Register as moderator'}
           </button>
         </div>
 
