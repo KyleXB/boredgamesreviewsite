@@ -30,6 +30,3 @@ npm-debug.log*
 # macOS files
 .DS_Store
 **/.DS_Store
-
-# local agent files
-.local-agent/
