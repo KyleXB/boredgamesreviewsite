@@ -21,5 +21,5 @@ Board game data, metadata (titles, descriptions, player counts, playtimes, mecha
 ## Tech Stack
 
 * **Frontend:** React, React Router, Vite, CSS
-* **Backend:** Node.js, Express, Prisma ORM, SQLite (`better-sqlite3`)
+* **Backend:** Node.js, Express, Prisma ORM, bcrypt, SQLite (`better-sqlite3`)
 * **External Integration:** BoardGameGeek XML API2 (via `fast-xml-parser`)
