@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router'
 import { useAuth } from '../context/AuthContext'
+import { getAuthReturnPath } from '../utils/authNavigation'
 import './AuthPages.css'
 
 // Logs in through AuthContext, which saves the login in the browser
@@ -12,7 +13,7 @@ export default function LoginPage() {
   const { login, isAuthenticated, user } = useAuth()
 
   // Where to go after logging in: the page that sent you here, or the home page
-  const returnTo = location.state?.from || '/'
+  const returnTo = getAuthReturnPath(location.state?.from)
 
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
@@ -133,7 +134,7 @@ export default function LoginPage() {
 
           <div className="auth-secondary">
             <button type="button" onClick={goToForgot}>Forgot your password?</button>
-            <button type="button" onClick={() => navigate('/register')}>Create an account</button>
+            <button type="button" onClick={() => navigate('/register', { state: { from: returnTo } })}>Create an account</button>
           </div>
 
           <p className={`auth-message ${message.type}`} role="status">{message.text}</p>

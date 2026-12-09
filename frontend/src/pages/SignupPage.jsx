@@ -1,26 +1,14 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
+import { useAuth } from '../context/AuthContext'
+import { getAuthReturnPath } from '../utils/authNavigation'
 import './AuthPages.css'
-
-const API_BASE_URL = 'http://localhost:3001/api'
 
 const MIN_PASSWORD_LENGTH = 8
 
 const PASSWORD_GUIDELINES = 'At least 8 characters, at least one number, and at least one uppercase letter.'
 
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-
-// Creates the account in the database via the backend.
-async function createAccount({ email, username, password }) {
-  const res = await fetch(`${API_BASE_URL}/accounts/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, username, password })
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.error || 'Could not create account.')
-  return data // { user, token }
-}
 
 export default function SignupPage() {
   const navigate = useNavigate()
@@ -35,6 +23,10 @@ export default function SignupPage() {
 
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
+
+  const location = useLocation()
+  const { register } = useAuth()
+  const returnTo = getAuthReturnPath(location.state?.from)
 
   const passwordsMatch = confirm.length > 0 && confirm === password
 
@@ -64,16 +56,12 @@ export default function SignupPage() {
 
     setLoading(true)
     try {
-      await createAccount({
+      await register({
         email: trimmedEmail,
         username: trimmedUsername,
         password
       })
-      setMessage({ text: `Account created. You can now log in.`, type: 'success' })
-      setEmail('')
-      setUsername('')
-      setPassword('')
-      setConfirm('')
+      navigate(returnTo, { replace: true })
     } catch (err) {
       const text = err.message === 'Failed to fetch'
         ? 'The server did not respond.' : err.message
@@ -203,7 +191,7 @@ export default function SignupPage() {
           </button>
 
           <div className="auth-secondary">
-            <button type="button" onClick={() => navigate('/login')}>
+            <button type="button" onClick={() => navigate('/login', { state: { from: returnTo } })}>
               Already have an account
             </button>
           </div>
