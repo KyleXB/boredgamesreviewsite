@@ -47,59 +47,64 @@ export default function HomePage() {
   useEffect(() => {
     let cancelled = false
 
-    async function getJson(path) {
-      const res = await fetch(`${API_BASE_URL}${path}`)
+    async function getJson(path, options) {
+      const res = await fetch(`${API_BASE_URL}${path}`, options)
       if (!res.ok) throw new Error(`${path} answered with status ${res.status}`)
       return res.json()
     }
 
     async function fetchHomeData() {
-      try {
-        const recHeaders = token ? { Authorization: `Bearer ${token}` } : {}
-        const [popRes, recRes, catRes] = await Promise.all([
-          fetch(`${API_BASE_URL}/games/popular`),
-          fetch(`${API_BASE_URL}/recommendations`, { headers: recHeaders }),
-          fetch(`${API_BASE_URL}/games/categories`)
-        ])
+      setLoading(true)
+      setLoadError('')
 
-        if (popRes.ok) {
-          const popData = await popRes.json()
-          setPopularGames(popData)
-        }
+      const recHeaders = token ? { Authorization: `Bearer ${token}` } : {}
+      const [popularResult, recommendationsResult, categoriesResult] = await Promise.allSettled([
+        getJson('/games/popular'),
+        getJson('/recommendations', { headers: recHeaders }),
+        getJson('/games/categories')
+      ])
 
-        if (recRes.ok) {
-          const recData = await recRes.json()
-          setRecommendedGames(recData)
-        }
+      if (cancelled) return
 
-        if (catRes.ok) {
-          const catData = await catRes.json()
-          setRawGenres(catData.genres || [])
-          setRawMechanics(catData.mechanics || [])
-          setRawThemes(catData.themes || [])
-        }
-      } catch (err) {
-        console.warn('Could not load live backend data:', err)
-      } finally {
-        setLoading(false)
+      const failed = []
+
+      if (popularResult.status === 'fulfilled') {
+        setPopularGames(popularResult.value)
+      } else {
+        failed.push(popularResult.reason)
       }
 
-      const failed = [pop, rec, cat].filter(r => r.status === 'rejected')
+      if (recommendationsResult.status === 'fulfilled') {
+        setRecommendedGames(recommendationsResult.value)
+      } else {
+        failed.push(recommendationsResult.reason)
+      }
+
+      if (categoriesResult.status === 'fulfilled') {
+        const categoryData = categoriesResult.value
+        setRawGenres(categoryData.genres || [])
+        setRawMechanics(categoryData.mechanics || [])
+        setRawThemes(categoryData.themes || [])
+      } else {
+        failed.push(categoriesResult.reason)
+      }
+
       if (failed.length > 0) {
-        failed.forEach(r => console.warn('Could not load home page data:', r.reason))
-        // fetch throws a TypeError when the server can't be reached at all
-        const serverUnreachable = failed.some(r => r.reason instanceof TypeError)
+        failed.forEach(reason => console.warn('Could not load home page data:', reason))
+        const serverUnreachable = failed.some(reason => reason instanceof TypeError)
         setLoadError(
           serverUnreachable
-            ? `Couldn't reach the server at ${API_BASE_URL}. Make sure the backend is running (npm start in the backend folder), then press Retry.`
-            : 'Part of the home page could not be loaded from the server. Press Retry to try again.'
+            ? `Couldn't reach the backend at ${API_BASE_URL}. Make sure it is running, then retry.`
+            : 'Some home page data could not be loaded. Retry to try again.'
         )
       }
+
       setLoading(false)
     }
 
     fetchHomeData()
-  }, [token])
+    return () => { cancelled = true }
+  }, [token, reloadKey])
 
   // Sorted items based on current sort direction (asc: A-Z, desc: Z-A)
   const sortedGenres = useMemo(() => {
@@ -129,6 +134,14 @@ export default function HomePage() {
   return (
     <main className="home-container">
       <h1 className="sr-only">Bored Games — Discover and Review Board Games</h1>
+      {loadError && (
+        <div className="home-load-error" role="alert">
+          <span>{loadError}</span>
+          <button type="button" onClick={() => setReloadKey(key => key + 1)} disabled={loading}>
+            Retry
+          </button>
+        </div>
+      )}
       <div className="home-layout">
         {/* Left Column: Popular This Week */}
         <aside className="sidebar-popular">
