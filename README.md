@@ -43,6 +43,13 @@ From the `frontend/` directory, run `npm run build` to create a production build
 
 ---
 
+## File Organization Chart
+
+![Bored Games File Structure](assets/boredgames_filestructure.png)
+
+
+---
+
 ## Data Source & Attribution
 
 [![Powered by BGG](assets/powered-by-bgg.png)](https://boardgamegeek.com)
