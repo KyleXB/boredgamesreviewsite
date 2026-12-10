@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useLocation, useSearchParams } from 'react-router'
 import { useAuth } from '../context/AuthContext'
+import { getAuthReturnPath } from '../utils/authNavigation'
 import './Header.css'
 
 const CATEGORY_VALUES = ['all', 'board-games', 'expansions', 'publishers', 'genres', 'mechanics', 'themes', 'users']
@@ -22,8 +23,18 @@ export default function Header() {
   const isModerator = ['MODERATOR', 'ADMIN'].includes(String(user?.role ?? '').toUpperCase())
   const [category, setCategory] = useState('all')
   const [query, setQuery] = useState('')
+
   const navigate = useNavigate()
   const location = useLocation()
+  const authRoutes = ['/login', '/register', '/forgot']
+  const currentPath = `${location.pathname}${location.search}${location.hash}`
+
+  const returnTo = getAuthReturnPath(
+    authRoutes.includes(location.pathname)
+      ? location.state?.from
+      : currentPath
+  )
+
   const [searchParams] = useSearchParams()
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const userMenuRef = useRef(null)
@@ -194,10 +205,10 @@ export default function Header() {
           </div>
         ) : (
           <>
-            <Link to="/register" className="auth-btn">
+            <Link to="/register" state={{ from: returnTo }} className="auth-btn">
               Register
             </Link>
-            <Link to="/login" className="auth-btn">
+            <Link to="/login" state={{ from: returnTo }} className="auth-btn">
               Login
             </Link>
           </>

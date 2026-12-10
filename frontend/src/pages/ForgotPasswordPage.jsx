@@ -52,35 +52,40 @@ export default function ForgotPasswordPage() {
 
   return (
     <main className="auth-page">
-      
+      <section className="auth-card">
+        <header className="auth-heading">
+          <h1>Bored Games</h1>
+          <h2>Forgot password</h2>
+        </header>
 
-      <form className="auth-form" onSubmit={handleSubmit} noValidate>
-        <div className="auth-field">
-          <label htmlFor="email">E-mail</label>
-          <input
-            type="email"
-            id="email"
-            autoComplete="email"
-            value={email}
-            className={invalid ? 'invalid' : ''}
-            onChange={(e) => {
-              setEmail(e.target.value)
-              setInvalid(false)
-              setMessage({ text: '', type: '' })
-            }}
-          />
-        </div>
+        <form className="auth-form" onSubmit={handleSubmit} noValidate>
+          <div className="auth-field">
+            <label htmlFor="email">E-mail</label>
+            <input
+              type="email"
+              id="email"
+              autoComplete="email"
+              value={email}
+              className={invalid ? 'invalid' : ''}
+              onChange={(e) => {
+                setEmail(e.target.value)
+                setInvalid(false)
+                setMessage({ text: '', type: '' })
+              }}
+            />
+          </div>
 
-        <button type="submit" className="auth-primary-btn" disabled={loading}>
-          {loading ? 'Sending…' : 'Send reset link'}
-        </button>
+          <button type="submit" className="auth-primary-btn" disabled={loading}>
+            {loading ? 'Sending…' : 'Send reset link'}
+          </button>
 
-        <div className="auth-secondary centered">
-          <button type="button" onClick={() => navigate('/login')}>Back to login</button>
-        </div>
+          <div className="auth-secondary centered">
+            <button type="button" onClick={() => navigate('/login')}>Back to login</button>
+          </div>
 
-        <p className={`auth-message ${message.type}`} role="status">{message.text}</p>
-      </form>
+          <p className={`auth-message ${message.type}`} role="status">{message.text}</p>
+        </form>
+      </section>
     </main>
   )
 }

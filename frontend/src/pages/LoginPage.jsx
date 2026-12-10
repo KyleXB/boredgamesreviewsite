@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router'
 import { useAuth } from '../context/AuthContext'
+import { getAuthReturnPath } from '../utils/authNavigation'
 import './AuthPages.css'
 
 // Logs in through AuthContext, which saves the login in the browser
@@ -12,13 +13,15 @@ export default function LoginPage() {
   const { login, isAuthenticated, user } = useAuth()
 
   // Where to go after logging in: the page that sent you here, or the home page
-  const returnTo = location.state?.from || '/'
+  const returnTo = getAuthReturnPath(location.state?.from)
 
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [invalid, setInvalid] = useState({ identifier: false, password: false })
   const [message, setMessage] = useState({ text: '', type: '' })
   const [loading, setLoading] = useState(false)
+
+  const [showPassword, setShowPassword] = useState(false)
 
   // Already logged in (e.g. opened /login again): go back
   useEffect(() => {
@@ -77,42 +80,66 @@ export default function LoginPage() {
 
   return (
     <main className="auth-page">
-      <form className="auth-form" onSubmit={handleSubmit} noValidate>
-        <div className="auth-field">
-          <label htmlFor="identifier">E-mail or username</label>
-          <input
-            type="text"
-            id="identifier"
-            autoComplete="username"
-            value={identifier}
-            className={invalid.identifier ? 'invalid' : ''}
-            onChange={(e) => { setIdentifier(e.target.value); clearError('identifier') }}
-          />
-        </div>
+      <section className="auth-card">
+        <header className="auth-heading">
+          <h1>Bored Games</h1>
+          <h2>Welcome back!</h2>
+        </header>
 
-        <div className="auth-field">
-          <label htmlFor="password">Password</label>
-          <input
-            type="password"
-            id="password"
-            autoComplete="current-password"
-            value={password}
-            className={invalid.password ? 'invalid' : ''}
-            onChange={(e) => { setPassword(e.target.value); clearError('password') }}
-          />
-        </div>
+        <form className="auth-form" onSubmit={handleSubmit} noValidate>
+          <div className="auth-field">
+            <label htmlFor="identifier">E-mail or username</label>
+            <input
+              type="text"
+              id="identifier"
+              autoComplete="username"
+              value={identifier}
+              className={invalid.identifier ? 'invalid' : ''}
+              onChange={(e) => { setIdentifier(e.target.value); clearError('identifier') }}
+            />
+          </div>
 
-        <button type="submit" className="auth-primary-btn" disabled={loading}>
-          {loading ? 'Signing in…' : 'Continue'}
-        </button>
+          <div className="auth-field">
+            <label htmlFor="password">Password</label>
+            <div className="auth-password-wrap">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                id="password"
+                autoComplete="current-password"
+                value={password}
+                className={invalid.password ? 'invalid' : ''}
+                onChange={(e) => {
+                  setPassword(e.target.value)
+                  clearError('password')
+                }}
+              />
+              <button
+                type="button"
+                className="auth-password-toggle"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((visible) => !visible)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+          </div>
 
-        <div className="auth-secondary">
-          <button type="button" onClick={goToForgot}>Forgot password</button>
-          <button type="button" onClick={() => navigate('/register')}>Create account</button>
-        </div>
+          <button type="submit" className="auth-primary-btn" disabled={loading}>
+            {loading ? 'Signing in…' : 'Continue'}
+          </button>
 
-        <p className={`auth-message ${message.type}`} role="status">{message.text}</p>
-      </form>
+          <div className="auth-secondary">
+            <button type="button" onClick={goToForgot}>Forgot your password?</button>
+            <button type="button" onClick={() => navigate('/register', { state: { from: returnTo } })}>Create an account</button>
+          </div>
+
+          <p className={`auth-message ${message.type}`} role="status">{message.text}</p>
+        </form>
+      </section>
     </main>
   )
 }

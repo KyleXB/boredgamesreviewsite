@@ -10,8 +10,8 @@ const { authenticateToken } = require('../middlewares/authMiddleware')
  */
 router.post('/register', async (req, res) => {
   try {
-    const { email, username, password, dateOfBirth, moderatorCode } = req.body
-    const result = await accountService.register({ email, username, password, dateOfBirth, moderatorCode })
+    const { email, username, password, dateOfBirth } = req.body
+    const result = await accountService.register({ email, username, password, dateOfBirth })
     res.status(201).json(result)
   } catch (err) {
     const status = err.status || 500
