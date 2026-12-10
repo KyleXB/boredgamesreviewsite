@@ -9,7 +9,7 @@ The Board Game Review App repository for **DM571 / DM889 – Software Engineerin
 
 ## How to Run
 1. Clone the repository to a desired folder.
-2. The project was checked with Node.js `v24.20.0` and npm `12.0.2`.
+2. Install [Node.js v24.20.0](https://nodejs.org/en/download/archive/v24.20.0) and [npm v12.0.2](https://www.npmjs.com/package/npm/v/12.0.2). Node.js v24.20.0 bundles npm v11.19.0, so after installing Node.js, run `npm install --global npm@12.0.2` to use the npm version this project was checked with; see the [npm install documentation](https://docs.npmjs.com/cli/v12/commands/npm-install).
 3. In `backend/`, create a .env file with the following contents: (make sure to change your JWT_SECRET)
 ```bash
 DATABASE_URL="file:./dev.db"
