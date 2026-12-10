@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useLocation } from 'react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import './GamePage.css'
@@ -55,6 +55,9 @@ export default function GamePage() {
   const [isSavingReview, setIsSavingReview] = useState(false)
   const [gameStatuses, setGameStatuses] = useState([])
 
+  const location = useLocation()
+  const reviewsRef = useRef(null)
+
   useEffect(() => {
     if (!isLoggedIn || !game?.id) {
       setGameStatuses([])
@@ -74,10 +77,12 @@ export default function GamePage() {
       })
       .catch(() => {})
   }, [isLoggedIn, token, game?.id])
+
   const [reviewError, setReviewError] = useState('')
   const [reviewSort, setReviewSort] = useState('date')
   const [currentReviewPage, setCurrentReviewPage] = useState(1)
   const [isDeletingReview, setIsDeletingReview] = useState(false)
+
   // Moderators and admins can remove any review or rating
   const isModerator = ['MODERATOR', 'ADMIN'].includes(
     String(user?.role ?? '').toUpperCase()
@@ -125,6 +130,19 @@ export default function GamePage() {
     (currentPage - 1) * REVIEWS_PER_PAGE,
     currentPage * REVIEWS_PER_PAGE
   )
+
+  useEffect(() => {
+    if (loading || error || location.hash !== '#reviews') return
+
+    const frame = window.requestAnimationFrame(() => {
+      reviewsRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      })
+    })
+
+    return () => window.cancelAnimationFrame(frame)
+  }, [gameId, loading, error, location.hash])
 
 
   useEffect(() => {
@@ -737,7 +755,7 @@ export default function GamePage() {
           </div>
         </section>
 
-        <section className="game-page__reviews" aria-labelledby="game-reviews-title">
+        <section id="reviews" ref={reviewsRef} className="game-page__reviews" aria-labelledby="game-reviews-title">
           <div className="game-page__reviews-heading">
             <h2 id="game-reviews-title">Reviews ({writtenReviews.length})</h2>
 
@@ -780,7 +798,6 @@ export default function GamePage() {
 
                     {isModerator && (
                       <div className="game-page__mod-actions">
-                        <span className="game-page__mod-label">Moderator</span>
                         <button
                           type="button"
                           className="game-page__mod-btn"
