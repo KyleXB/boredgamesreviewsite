@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { useAuth } from '../context/AuthContext'
-import { StarRating } from './SharedComponents'
-import { UnauthorizedPage } from './AccessPages'
+import { useAuth } from '../../context/AuthContext'
+import { StarRating } from '../guest/SharedComponents'
+import { UnauthorizedPage } from '../shared/AccessPages'
 import './ProfilePage.css'
 
 const API_BASE_URL = 'http://localhost:3001/api'

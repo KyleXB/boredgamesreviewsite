@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
-import { useAuth } from '../context/AuthContext'
-import { ForbiddenPage } from './AccessPages'
+import { useAuth } from '../../context/AuthContext'
+import { ForbiddenPage } from '../shared/AccessPages'
 import './AddGamePage.css'
 import './ModerationUsersPage.css'
 

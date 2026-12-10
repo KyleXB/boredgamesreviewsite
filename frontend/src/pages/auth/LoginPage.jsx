@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router'
-import { useAuth } from '../context/AuthContext'
-import { getAuthReturnPath } from '../utils/authNavigation'
+import { useAuth } from '../../context/AuthContext'
+import { getAuthReturnPath } from '../../utils/authNavigation'
 import './AuthPages.css'
 
 // Logs in through AuthContext, which saves the login in the browser

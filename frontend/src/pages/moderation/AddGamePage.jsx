@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router'
-import { useAuth } from '../context/AuthContext'
-import { ForbiddenPage } from './AccessPages'
+import { useAuth } from '../../context/AuthContext'
+import { ForbiddenPage } from '../shared/AccessPages'
 import './AddGamePage.css'
 
 const API_BASE_URL = 'http://localhost:3001/api'

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { useAuth } from '../context/AuthContext'
-import { getAuthReturnPath } from '../utils/authNavigation'
+import { useAuth } from '../../context/AuthContext'
+import { getAuthReturnPath } from '../../utils/authNavigation'
 import './AuthPages.css'
 
 const MIN_PASSWORD_LENGTH = 8

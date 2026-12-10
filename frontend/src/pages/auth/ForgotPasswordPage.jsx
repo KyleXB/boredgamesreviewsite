@@ -11,7 +11,7 @@ const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 //   body: JSON.stringify({ email })
 // })
 // if (!res.ok) throw new Error('Something went wrong. Please try again.')
-function requestReset(email) {
+function requestReset() {
   return new Promise((resolve) => setTimeout(resolve, 600))
 }
 

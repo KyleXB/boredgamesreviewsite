@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useAuth } from '../context/AuthContext'
-import { UnauthorizedPage } from './AccessPages'
+import { useAuth } from '../../context/AuthContext'
+import { UnauthorizedPage } from '../shared/AccessPages'
 import './GameRequestPage.css'
 
 const API_BASE_URL = 'http://localhost:3001/api'

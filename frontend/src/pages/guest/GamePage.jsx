@@ -1,7 +1,7 @@
 import { Link, useParams, useLocation } from 'react-router'
 import { useEffect, useRef, useState } from 'react'
-import { useAuth } from '../context/AuthContext'
-import { NotFoundPage } from './AccessPages'
+import { useAuth } from '../../context/AuthContext'
+import { NotFoundPage } from '../shared/AccessPages'
 import './GamePage.css'
 
 const API_BASE_URL = 'http://localhost:3001/api'
