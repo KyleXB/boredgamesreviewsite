@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router'
 import { useAuth } from '../context/AuthContext'
+import { ForbiddenPage } from './AccessPages'
 import './ModerationGameRequestsPage.css'
 
 const API_BASE_URL = 'http://localhost:3001/api'
@@ -61,7 +61,7 @@ export default function ModerationGameRequestsPage() {
   }
 
   if (!isModerator) {
-    return <main className="mgr-page"><div className="mgr-container"><div className="mgr-notice mgr-notice-warning" role="alert">Log in as a moderator to access this page. <Link to="/login" state={{ from: '/moderation/game-requests' }}>Log in</Link></div></div></main>
+    return <ForbiddenPage />
   }
 
   return (

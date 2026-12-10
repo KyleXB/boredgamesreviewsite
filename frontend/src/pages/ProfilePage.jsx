@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import { StarRating } from './SharedComponents'
+import { UnauthorizedPage } from './AccessPages'
 import './ProfilePage.css'
 
 const API_BASE_URL = 'http://localhost:3001/api'
@@ -56,7 +57,7 @@ function ProfilePagination({ currentPage, pageCount, onPageChange, label }) {
 
 
 export default function ProfilePage() {
-  const { user, token, isAuthenticated, logout } = useAuth()
+  const { user, token, isAuthenticated, logout, loading: authLoading } = useAuth()
   const navigate = useNavigate()
 
   const [statuses, setStatuses] = useState([])
@@ -76,11 +77,7 @@ export default function ProfilePage() {
   const [currentRatingPage, setCurrentRatingPage] = useState(1)
 
   useEffect(() => {
-    if (!isAuthenticated || !token) {
-      setLoadingStatuses(false)
-      setLoadingReviews(false)
-      return
-    }
+    if (authLoading || !isAuthenticated || !user || !token) return
 
     const fetchProfileData = async () => {
       setLoadingStatuses(true)
@@ -114,7 +111,7 @@ export default function ProfilePage() {
     }
 
     fetchProfileData()
-  }, [isAuthenticated, token])
+  }, [authLoading, isAuthenticated, token, user])
 
   const handleToggleStatus = async (gameId, status) => {
     if (status === 'PLAYED' && reviewedGameIds.has(gameId)) return
@@ -186,19 +183,13 @@ export default function ProfilePage() {
     }
   }
 
-  if (!isAuthenticated || !user) {
-    return (
-      <main className="profile-page">
-        <div className="profile-section">
-          <h1>Profile</h1>
-          <p className="profile-muted">Please log in to view and manage your profile.</p>
-          <Link to="/login" className="profile-btn">
-            Go to Login
-          </Link>
-        </div>
-      </main>
-    )
-  }
+    if (authLoading) {
+      return <main className="profile-page">Checking your session…</main>
+    }
+
+    if (!isAuthenticated || !user || !token) {
+      return <UnauthorizedPage />
+    }
 
   const reviewedGameIds = new Set(reviews.map((r) => r.gameId))
 

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
-import { Link } from 'react-router'
 import { useAuth } from '../context/AuthContext'
+import { ForbiddenPage } from './AccessPages'
 import './AddGamePage.css'
 import './ModerationUsersPage.css'
 
@@ -115,16 +115,7 @@ export default function ModerationUsersPage() {
   }
 
   if (!token || !isModerator) {
-    return (
-      <div className="add-game-page">
-        <div className="ag-container">
-          <h1>Manage users</h1>
-          <div className="ag-notice ag-notice-warning">
-            Only moderators and admins can manage users. <Link to="/login">Log in</Link>
-          </div>
-        </div>
-      </div>
-    )
+    return <ForbiddenPage />
   }
 
   return (

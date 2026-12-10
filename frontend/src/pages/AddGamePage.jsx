@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../context/AuthContext'
+import { ForbiddenPage } from './AccessPages'
 import './AddGamePage.css'
 
 const API_BASE_URL = 'http://localhost:3001/api'
@@ -228,18 +229,8 @@ export default function AddGamePage() {
     }
   }
 
-  // Not logged in, or not a moderator/admin: show only a message, not the form
   if (!isModerator) {
-    return (
-      <div className="add-game-page">
-        <div className="ag-container">
-          <div className="ag-notice ag-notice-warning" role="alert">
-            Log in as a moderator to access this page.{' '}
-            <Link to="/login" state={{ from: '/moderation/add-game' }}>Log in</Link>
-          </div>
-        </div>
-      </div>
-    )
+    return <ForbiddenPage />
   }
 
   return (

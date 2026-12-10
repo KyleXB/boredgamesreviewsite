@@ -1,6 +1,7 @@
 import { Link, useParams, useLocation } from 'react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
+import { NotFoundPage } from './AccessPages'
 import './GamePage.css'
 
 const API_BASE_URL = 'http://localhost:3001/api'
@@ -303,8 +304,8 @@ export default function GamePage() {
   }, [gameId])
 
   if (loading) return <main className="game-page">Loading game…</main>
+  if (error === 'Game not found.') return <NotFoundPage />
   if (error) return <main className="game-page">{error}</main>
-  if (!game) return null
 
   function openReviewModal(event) {
     reviewOpenerRef.current = event.currentTarget

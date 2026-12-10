@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
 import { useAuth } from '../context/AuthContext'
+import { UnauthorizedPage } from './AccessPages'
 import './GameRequestPage.css'
 
 const API_BASE_URL = 'http://localhost:3001/api'
@@ -169,15 +169,7 @@ export default function GameRequestPage() {
   }
 
   if (!isAuthenticated) {
-    return (
-      <main className="game-request-page">
-        <h1>Request a game</h1>
-        <p>You need to be logged in to request a game.</p>
-        <Link className="game-request-page__login" to="/login">
-          Log in
-        </Link>
-      </main>
-    )
+    return <UnauthorizedPage />
   }
 
   return (

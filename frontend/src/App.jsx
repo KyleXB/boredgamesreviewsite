@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router'
 import { AuthProvider } from './context/AuthContext'
+import { NotFoundPage } from './pages/AccessPages'
 import Header from './components/Header'
 import HomePage from './pages/HomePage'
 import GamePage from './pages/GamePage'
@@ -35,6 +36,7 @@ export default function App() {
             <Route path="/moderation/game-requests" element={<ModerationGameRequestsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/request-game" element={<GameRequestPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </div>
       </BrowserRouter>

@@ -1,0 +1,95 @@
+.access-page {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: calc(100svh - 56px);
+  margin: 0 auto;
+  padding: 32px 16px;
+  box-sizing: border-box;
+  color: #f3f4f6;
+}
+
+.access-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 36px 28px;
+  border: 1px solid #1f2937;
+  border-radius: 10px;
+  background: #111827;
+  text-align: center;
+}
+
+.access-code {
+  margin: 0 0 8px;
+  color: #60a5fa;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.access-title {
+  margin: 16px 0 12px;
+  color: #f9fafb;
+  font-size: 28px;
+}
+
+.access-message {
+  margin: 0 auto;
+  max-width: 400px;
+  color: #9ca3af;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.access-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.access-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.access-link--primary {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.access-link--primary:hover {
+  border-color: #3b82f6;
+  background: #1d4ed8;
+}
+
+.access-link--secondary {
+  border-color: #374151;
+  background: #1a2234;
+  color: #e5e7eb;
+}
+
+.access-link--secondary:hover {
+  border-color: #4b5563;
+  background: #263248;
+}
+
+.access-link:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .access-card {
+    padding: 28px 20px;
+  }
+}
