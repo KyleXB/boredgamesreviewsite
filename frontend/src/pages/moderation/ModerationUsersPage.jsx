@@ -119,7 +119,7 @@ export default function ModerationUsersPage() {
   }
 
   return (
-    <div className="add-game-page">
+    <main className="add-game-page">
       <div className="ag-container">
         <div className="ag-header">
           <h1>Manage users</h1>
@@ -212,6 +212,6 @@ export default function ModerationUsersPage() {
           </ul>
         )}
       </div>
-    </div>
+    </main>
   )
 }

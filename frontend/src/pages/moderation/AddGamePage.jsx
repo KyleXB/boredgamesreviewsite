@@ -234,7 +234,7 @@ export default function AddGamePage() {
   }
 
   return (
-    <div className="add-game-page">
+    <main className="add-game-page">
       <div className="ag-container">
         <div className="ag-header">
           <h1>Enter game</h1>
@@ -389,6 +389,6 @@ export default function AddGamePage() {
           </div>
         </form>
       </div>
-    </div>
+    </main>
   )
 }

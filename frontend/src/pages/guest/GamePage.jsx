@@ -496,7 +496,7 @@ export default function GamePage() {
               <img
                 className="game-image__card"
                 src={game.image || game.thumbnail}
-                alt={game.title}
+                alt=""
               />
             ) : (
               <div className="game-image__card game-image__placeholder">
@@ -715,7 +715,7 @@ export default function GamePage() {
                     <img
                       className="game-page__expansion-image"
                       src={game.baseGame.image || game.baseGame.thumbnail}
-                      alt={game.baseGame.title}
+                      alt=""
                     />
                   ) : (
                     <span className="game-page__expansion-image game-page__expansion-image--placeholder">
@@ -739,7 +739,7 @@ export default function GamePage() {
                     <img
                       className="game-page__expansion-image"
                       src={expansion.image || expansion.thumbnail}
-                      alt={expansion.title}
+                      alt=""
                     />
                   ) : (
                     <span className="game-page__expansion-image game-page__expansion-image--placeholder">
@@ -948,7 +948,7 @@ export default function GamePage() {
                 <img
                   className="review-modal__game-image"
                   src={game.image || game.thumbnail}
-                  alt={game.title}
+                  alt=""
                 />
               ) : (
                 <div className="review-modal__image-placeholder">No image available</div>
